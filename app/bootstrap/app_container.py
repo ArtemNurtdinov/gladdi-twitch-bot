@@ -49,7 +49,6 @@ class AppContainer:
         self.ai = AIContainer(
             session_factory_ro=db_ro_session,
             session_factory_rw=db_rw_session,
-            openai_api_key=self.config.openai.api_key,
             openai_model=self.config.openai.model,
             openai_proxy_url=self.config.openai.proxy_url,
         )
@@ -196,6 +195,7 @@ class AppContainer:
             prefix=self.config.bot.prefix,
             guess_number_command_name=self.config.bot.command_guess,
             system_prompt_repository_factory=self.ai.system_prompt_repository_factory,
+            openai_settings_repository_factory=self.ai.openai_settings_repository_factory,
             llm_repository=self.ai.llm_repository,
             command_guess_word=self.config.bot.command_guess_word,
             command_guess_letter=self.config.bot.command_guess_letter,

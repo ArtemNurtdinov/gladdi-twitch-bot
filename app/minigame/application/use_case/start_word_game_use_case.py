@@ -3,7 +3,9 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
 from app.ai.gen.conversation.domain.models import AIMessage, Role
+from app.ai.gen.llm.domain.exceptions.llm_exceptions import LLMClientError
 from app.ai.gen.llm.domain.llm_repository import LLMRepository
+from app.ai.gen.llm.domain.openai_settings_repository import OpenAISettingsRepository
 from app.ai.gen.prompt.domain.system_prompt_repository import SystemPromptRepository
 from app.common.infrastructure.db.session_scoped_factory import SessionScopedFactory
 from app.common.infrastructure.db.types import SessionFactory
@@ -26,6 +28,7 @@ class StartWordGameUseCase:
         minigame_uow: MinigameUnitOfWorkFactory,
         db_ro_session: SessionFactory,
         system_prompt_repository_factory: SessionScopedFactory[SystemPromptRepository],
+        openai_settings_repository_factory: SessionScopedFactory[OpenAISettingsRepository],
         llm_repository: LLMRepository,
         command_guess_word: str,
         command_guess_letter: str,
@@ -36,6 +39,7 @@ class StartWordGameUseCase:
         self._minigame_uow = minigame_uow
         self._db_ro_session = db_ro_session
         self._system_prompt_repository_factory = system_prompt_repository_factory
+        self._openai_settings_repository_factory = openai_settings_repository_factory
         self._llm_repository = llm_repository
         self._prefix = prefix
         self._command_guess_word = command_guess_word
@@ -62,9 +66,12 @@ class StartWordGameUseCase:
             prompt += "\n\nВот сообщения чата (ник: текст):\n" + chat_text
 
         with self._db_ro_session() as session:
+            settings = self._openai_settings_repository_factory.get(session).get_settings()
+            if settings is None or not settings.api_key:
+                raise LLMClientError("Ключ ChatGPT не задан")
             system_prompt = self._system_prompt_repository_factory.get(session).get_system_prompt(channel_name)
             ai_messages = [AIMessage(role=Role.SYSTEM, content=system_prompt.prompt), AIMessage(role=Role.USER, content=prompt)]
-            assistant_response = await self._llm_repository.generate_ai_response(ai_messages)
+        assistant_response = await self._llm_repository.generate_ai_response(ai_messages, settings)
 
         assistant_message = assistant_response.message
 

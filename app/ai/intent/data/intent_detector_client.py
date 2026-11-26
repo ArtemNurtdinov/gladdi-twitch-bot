@@ -6,6 +6,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from app.ai.gen.conversation.domain.models import AIMessage, Role
 from app.ai.gen.llm.domain.llm_repository import LLMRepository
+from app.ai.gen.llm.domain.model.openai_settings import OpenAISettings
 from app.ai.intent.domain.intent_detector import IntentDetectorClient
 from app.ai.intent.domain.models import Intent
 
@@ -96,7 +97,9 @@ class IntentDetectorClientImpl(IntentDetectorClient):
                 return intent
         return Intent.OTHER
 
-    async def validate_intent_via_llm(self, detected_intent: Intent, text: str, llm_repository: LLMRepository) -> Intent:
+    async def validate_intent_via_llm(
+        self, detected_intent: Intent, text: str, llm_repository: LLMRepository, settings: OpenAISettings
+    ) -> Intent:
         intent_descriptions = {
             "games_history": "вопросы о прошедших играх, их истории, результатах и т.п.",
             "jackbox": "вопросы о Jackbox, просьбы поиграть, обсуждение этой игры",
@@ -118,7 +121,7 @@ class IntentDetectorClientImpl(IntentDetectorClient):
             "Если intent определён верно, просто напиши его (одно слово, без пояснений). "
             "Если определён неверно — напиши правильный intent (одно слово, без пояснений)."
         )
-        ai_response = await llm_repository.generate_ai_response([AIMessage(role=Role.USER, content=prompt)])
+        ai_response = await llm_repository.generate_ai_response([AIMessage(role=Role.USER, content=prompt)], settings)
         ai_message = ai_response.message.strip().lower()
         for intent in Intent:
             if ai_message == intent.value:

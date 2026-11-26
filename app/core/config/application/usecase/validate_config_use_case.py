@@ -25,8 +25,6 @@ class ValidateConfigUseCase:
         if not config.twitch.redirect_url:
             missing.append("TWITCH_REDIRECT_URL")
 
-        if not config.openai.api_key:
-            missing.append("OPENAI_API_KEY")
         if not config.openai.model:
             missing.append("OPENAI_MODEL")
 

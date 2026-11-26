@@ -22,7 +22,6 @@ GLaDDi — бот для Twitch со встроенной админкой.
 - `TWITCH_REDIRECT_URL` — callback Twitch OAuth
 - `DASHBOARD_PORT` — порт API (по умолчанию 8003)
 - `DATABASE_URL` — урл базы данных (PostgreSQL)
-- `OPENAI_API_KEY` — ключ OpenAI API
 - `OPENAI_MODEL` — имя модели ChatGPT
 - `OPENAI_PROXY_URL` — необязательный прокси для ChatGPT, например `socks5://host.docker.internal:10808`
 - `COMMAND_PREFIX` - префикс для команд
@@ -62,7 +61,6 @@ PORT=8003
 
 DATABASE_URL=postgresql://user:pass@host:5432/dbname
 
-OPENAI_API_KEY=sk-proj-...
 OPENAI_MODEL=gpt-6-luna
 OPENAI_PROXY_URL=socks5://host.docker.internal:10808
 

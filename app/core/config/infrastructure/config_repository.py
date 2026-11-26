@@ -63,7 +63,6 @@ class ConfigRepositoryImpl(ConfigRepository):
                 redirect_url=self._config_source.get_str("TWITCH_REDIRECT_URL"),
             ),
             openai=OpenAIConfig(
-                api_key=self._config_source.get_str("OPENAI_API_KEY"),
                 model=self._config_source.get_str("OPENAI_MODEL"),
                 proxy_url=self._config_source.get_str("OPENAI_PROXY_URL"),
             ),

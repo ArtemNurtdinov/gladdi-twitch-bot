@@ -1,0 +1,23 @@
+from datetime import UTC, datetime
+
+from sqlalchemy import DateTime, Integer, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.ai.gen.llm.domain.model.openai_settings import OpenAISettings
+from app.common.infrastructure.db.db import Base
+
+
+class OpenAISettingsRow(Base):
+    __tablename__ = "openai_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    api_key: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    def to_domain(self) -> OpenAISettings:
+        return OpenAISettings(api_key=str(self.api_key), updated_at=self.updated_at)

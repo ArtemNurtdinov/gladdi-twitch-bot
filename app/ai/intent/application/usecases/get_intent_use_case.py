@@ -1,3 +1,4 @@
+from app.ai.gen.llm.domain.exceptions.llm_exceptions import LLMClientError
 from app.ai.intent.application.uow.intent_uow import IntentUnitOfWorkFactory
 from app.ai.intent.domain.models import Intent
 
@@ -9,6 +10,11 @@ class GetIntentFromTextUseCase:
     async def get_intent_from_text(self, text: str) -> Intent:
         with self._intent_uow_factory.create(read_only=True) as uow:
             detected_intent = uow.intent_detector.extract_intent_from_text(text)
-            if detected_intent in (Intent.HELLO, Intent.DANKAR_CUT, Intent.JACKBOX):
-                return await uow.intent_detector.validate_intent_via_llm(detected_intent, text, uow.llm_repository)
-            return detected_intent
+            if detected_intent not in (Intent.HELLO, Intent.DANKAR_CUT, Intent.JACKBOX):
+                return detected_intent
+            settings = uow.get_openai_settings()
+            if settings is None or not settings.api_key:
+                raise LLMClientError("Ключ ChatGPT не задан")
+            llm_repository = uow.llm_repository
+            detector = uow.intent_detector
+        return await detector.validate_intent_via_llm(detected_intent, text, llm_repository, settings)

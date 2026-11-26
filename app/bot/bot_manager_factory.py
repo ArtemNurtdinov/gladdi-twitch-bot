@@ -1,6 +1,7 @@
 from app.ai.gen.conversation.domain.conversation_service import ConversationService
 from app.ai.gen.llm.application.usecase.generate_response_use_case import GenerateResponseUseCase
 from app.ai.gen.llm.domain.llm_repository import LLMRepository
+from app.ai.gen.llm.domain.openai_settings_repository import OpenAISettingsRepository
 from app.ai.gen.prompt.domain.system_prompt_repository import SystemPromptRepository
 from app.ai.gen.prompt.prompt_service import PromptService
 from app.battle.application.usecase.battle_use_case import BattleUseCase
@@ -87,6 +88,7 @@ class BotManagerFactory:
         prefix: str,
         guess_number_command_name: str,
         system_prompt_repository_factory: SessionScopedFactory[SystemPromptRepository],
+        openai_settings_repository_factory: SessionScopedFactory[OpenAISettingsRepository],
         llm_repository: LLMRepository,
         command_guess_word: str,
         command_guess_letter: str,
@@ -121,6 +123,7 @@ class BotManagerFactory:
         self._prefix = prefix
         self._guess_number_command_name = guess_number_command_name
         self._system_prompt_repository_factory = system_prompt_repository_factory
+        self._openai_settings_repository_factory = openai_settings_repository_factory
         self._llm_repository = llm_repository
         self._command_guess_word = command_guess_word
         self._command_guess_letter = command_guess_letter
@@ -262,6 +265,7 @@ class BotManagerFactory:
             minigame_uow=minigame_uow_factory,
             db_ro_session=self._session_factory_ro,
             system_prompt_repository_factory=self._system_prompt_repository_factory,
+            openai_settings_repository_factory=self._openai_settings_repository_factory,
             llm_repository=self._llm_repository,
             command_guess_word=self._command_guess_word,
             command_guess_letter=self._command_guess_letter,

@@ -7,17 +7,25 @@ from app.ai.gen.llm.domain.exceptions.llm_exceptions import LLMClientError
 
 
 class OpenAIChatClient:
-    def __init__(self, api_key: str, model: str, proxy_url: str | None = None):
-        if not api_key or not model:
-            raise ValueError("OpenAI model and api_key are required")
+    def __init__(self, model: str, proxy_url: str | None = None):
+        if not model:
+            raise ValueError("OpenAI model is required")
         self._model = model
-        http_client = httpx.AsyncClient(proxies=proxy_url) if proxy_url else None
-        self._client = AsyncOpenAI(api_key=api_key, http_client=http_client)
+        self._http_client = httpx.AsyncClient(proxies=proxy_url) if proxy_url else httpx.AsyncClient()
+        self._client: AsyncOpenAI | None = None
 
-    async def generate(self, messages: list[AIMessage]) -> AIAssistantResponse:
+    def _client_for(self, api_key: str) -> AsyncOpenAI:
+        if self._client is None:
+            self._client = AsyncOpenAI(api_key=api_key, http_client=self._http_client)
+            return self._client
+        return self._client.with_options(api_key=api_key)
+
+    async def generate(self, messages: list[AIMessage], api_key: str) -> AIAssistantResponse:
         payload = [self._to_chat_message(message) for message in messages]
         try:
-            completion = await self._client.chat.completions.create(model=self._model, messages=payload, reasoning_effort="none")
+            completion = await self._client_for(api_key).chat.completions.create(
+                model=self._model, messages=payload, reasoning_effort="none"
+            )
         except (APIConnectionError, APIStatusError) as exc:
             raise LLMClientError(f"OpenAI недоступен: {exc}") from exc
 

@@ -1,0 +1,28 @@
+from fastapi import APIRouter, Depends
+
+from app.ai.gen.llm.application.usecase.get_openai_key_status_use_case import GetOpenAIKeyStatusUseCase
+from app.ai.gen.llm.application.usecase.save_openai_key_use_case import SaveOpenAIKeyUseCase
+from app.ai.gen.llm.presentation.deps import get_openai_key_status_use_case, get_save_openai_key_use_case
+from app.ai.gen.llm.presentation.model.openai_key import OpenAIKeyStatusResponse, OpenAIKeyUpdate
+from app.auth.application.model.user import UserDTO
+from app.auth.presentation.auth_routes import get_admin_user
+
+admin_router = APIRouter()
+
+
+@admin_router.get("/openai-key", response_model=OpenAIKeyStatusResponse, summary="Проверить, задан ли ключ ChatGPT")
+async def get_openai_key_status(
+    current_user: UserDTO = Depends(get_admin_user),
+    use_case: GetOpenAIKeyStatusUseCase = Depends(get_openai_key_status_use_case),
+) -> OpenAIKeyStatusResponse:
+    return OpenAIKeyStatusResponse(configured=use_case.handle())
+
+
+@admin_router.put("/openai-key", response_model=OpenAIKeyStatusResponse, summary="Сохранить ключ ChatGPT")
+async def save_openai_key(
+    body: OpenAIKeyUpdate,
+    current_user: UserDTO = Depends(get_admin_user),
+    use_case: SaveOpenAIKeyUseCase = Depends(get_save_openai_key_use_case),
+) -> OpenAIKeyStatusResponse:
+    use_case.handle(body.api_key)
+    return OpenAIKeyStatusResponse(configured=True)

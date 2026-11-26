@@ -2,6 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
+from app.ai.gen.llm.presentation import openai_key_routes
 from app.ai.gen.prompt.presentation import system_prompt_routes
 from app.auth.presentation import auth_routes
 from app.bootstrap.app_container import AppContainer
@@ -49,6 +50,7 @@ class Application:
         self.fast_api.include_router(auth_routes.router, prefix="/api/v1/auth", tags=["Authentication"])
         self.fast_api.include_router(auth_routes.admin_router, prefix="/api/v1/admin", tags=["Administration"])
         self.fast_api.include_router(system_prompt_routes.admin_router, prefix="/api/v1/ai", tags=["System Prompt"])
+        self.fast_api.include_router(openai_key_routes.admin_router, prefix="/api/v1/ai", tags=["OpenAI"])
         self.fast_api.include_router(chat_routes.router, prefix="/api/v1/messages", tags=["Chat"])
         self.fast_api.include_router(bot_routes.router, prefix="/api/v1/bot", tags=["Bot Manager"])
         self.fast_api.include_router(bot_twitch_routes.router, prefix="/api/v1/bot", tags=["Twitch Bot"])
