@@ -17,10 +17,7 @@ GLaDDi — бот для Twitch со встроенной админкой.
 
 - `TELEGRAM_BOT_TOKEN` — токен телеграм-бота (не обязателен)
 - `TELEGRAM_GROUP_ID` — тг-группа для анонса стрима и итогов. Оба значения нужны вместе, иначе уведомления не отправляются
-- `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` — получите
-  на [twitch developers](https://dev.twitch.tv/docs/authentication/register-app)
-- `TWITCH_REDIRECT_URL` — callback Twitch OAuth
-- `DASHBOARD_PORT` — порт API (по умолчанию 8003)
+- `PORT` — порт API (по умолчанию 8003)
 - `DATABASE_URL` — урл базы данных (PostgreSQL)
 - `OPENAI_MODEL` — имя модели ChatGPT
 - `OPENAI_PROXY_URL` — необязательный прокси для ChatGPT, например `socks5://host.docker.internal:10808`
@@ -51,10 +48,6 @@ ACCESS_SECRET_ALGORITHM=HS256
 
 TELEGRAM_BOT_TOKEN=123456789:AAAbbbCccDddEeeFffGggHhhIiiJjjKkkL
 TELEGRAM_GROUP_ID=-1009876543210
-
-TWITCH_CLIENT_ID=...
-TWITCH_CLIENT_SECRET=...
-TWITCH_REDIRECT_URL=http://localhost:8003/api/v1/bot/callback
 
 HOST=0.0.0.0
 PORT=8003

@@ -18,13 +18,6 @@ class ValidateConfigUseCase:
         if not config.db.url:
             missing.append("DATABASE_URL")
 
-        if not config.twitch.client_id:
-            missing.append("TWITCH_CLIENT_ID")
-        if not config.twitch.client_secret:
-            missing.append("TWITCH_CLIENT_SECRET")
-        if not config.twitch.redirect_url:
-            missing.append("TWITCH_REDIRECT_URL")
-
         if not config.openai.model:
             missing.append("OPENAI_MODEL")
 

@@ -79,8 +79,6 @@ class AppContainer:
         self.battle = BattleContainer(session_factory_rw=db_rw_session, session_factory_ro=db_ro_session)
         self.viewer = ViewerContainer()
         self.platform = PlatformContainer(
-            client_id=self.config.twitch.client_id,
-            client_secret=self.config.twitch.client_secret,
             session_factory_ro=db_ro_session,
             session_factory_rw=db_rw_session,
             logger=self.logger,
@@ -201,6 +199,7 @@ class AppContainer:
             command_guess_letter=self.config.bot.command_guess_letter,
             rps_command_name=self.config.bot.command_rps,
             followers_repository_factory=self.follow.followers_repository_factory,
+            twitch_credentials_repository_factory=self.platform.twitch_credentials_repository_factory,
             platform_auth=self.platform.platform_auth,
             api_client=self.platform.api_client,
             viewer_cache=viewer_cache,

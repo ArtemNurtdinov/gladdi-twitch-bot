@@ -9,12 +9,16 @@ from app.bot.presentation.api.model.response.action import BotActionResultRespon
 from app.bot.presentation.api.model.response.start_bot import AuthStartResponse
 from app.bot.presentation.deps import get_bot_manager
 from app.core.config.domain.model.configuration import Config
+from app.platform.auth.application.usecase.get_twitch_credentials_use_case import GetTwitchCredentialsUseCase
+from app.platform.auth.presentation.deps import get_twitch_credentials_use_case
+from app.platform.auth.twitch_redirect import twitch_oauth_redirect_url
 from app.platform.di.container import PlatformContainer
 from app.platform.presentation.deps import get_platform_container
 from app.presentation.deps import get_config
 
 AUTH_URL = "https://id.twitch.tv/oauth2/authorize"
 TOKEN_URL = "https://id.twitch.tv/oauth2/token"
+_MISSING_TWITCH_CLIENT = "Клиент Twitch не задан"
 
 PERMISSIONS_SCOPE = (
     "chat:read chat:edit "
@@ -30,12 +34,17 @@ router = APIRouter()
 async def start_authorization(
     request: StartBotRequest,
     config: Config = Depends(get_config),
+    credentials_use_case: GetTwitchCredentialsUseCase = Depends(get_twitch_credentials_use_case),
 ) -> AuthStartResponse:
     if not request.channel_name:
         raise HTTPException(status_code=400, detail="Не передан channel_name")
+    credentials = credentials_use_case.handle()
+    if credentials is None:
+        raise HTTPException(status_code=400, detail=_MISSING_TWITCH_CLIENT)
+    redirect_url = twitch_oauth_redirect_url(config.application.port)
     params = {
-        "client_id": config.twitch.client_id,
-        "redirect_uri": config.twitch.redirect_url,
+        "client_id": credentials.client_id,
+        "redirect_uri": redirect_url,
         "response_type": "code",
         "scope": PERMISSIONS_SCOPE,
         "state": request.channel_name,
@@ -54,14 +63,20 @@ async def oauth_callback(
     state: str | None = None,
     bot_manager: BotManager = Depends(get_bot_manager),
     config: Config = Depends(get_config),
+    credentials_use_case: GetTwitchCredentialsUseCase = Depends(get_twitch_credentials_use_case),
     platform_container: PlatformContainer = Depends(get_platform_container),
 ) -> BotActionResultResponse:
+    credentials = credentials_use_case.handle()
+    if credentials is None:
+        raise HTTPException(status_code=400, detail=_MISSING_TWITCH_CLIENT)
+    platform_container.platform_auth.set_credentials(credentials.client_id, credentials.client_secret)
+    redirect_url = twitch_oauth_redirect_url(config.application.port)
     data = {
-        "client_id": config.twitch.client_id,
-        "client_secret": config.twitch.client_secret,
+        "client_id": credentials.client_id,
+        "client_secret": credentials.client_secret,
         "code": code,
         "grant_type": "authorization_code",
-        "redirect_uri": config.twitch.redirect_url,
+        "redirect_uri": redirect_url,
     }
     async with httpx.AsyncClient(timeout=10) as client:
         response = await client.post(TOKEN_URL, data=data)

@@ -10,8 +10,8 @@ class TwitchAuth(PlatformAuth):
     _API_CLIENT_TIMEOUT_SECONDS = 10
     _TOKEN_EXPIRY_THRESHOLD_SECONDS = 4000
 
-    def __init__(self, client_id: str, client_secret: str, logger: Logger):
-        super().__init__(client_id, client_secret)
+    def __init__(self, logger: Logger):
+        super().__init__()
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(self._API_CLIENT_TIMEOUT_SECONDS),
         )

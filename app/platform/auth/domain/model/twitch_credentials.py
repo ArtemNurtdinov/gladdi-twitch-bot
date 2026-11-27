@@ -1,8 +1,9 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass(frozen=True)
-class TwitchConfig:
+class TwitchCredentials:
     client_id: str
     client_secret: str
-    redirect_url: str
+    updated_at: datetime

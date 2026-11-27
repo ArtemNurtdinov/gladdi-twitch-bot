@@ -1,3 +1,5 @@
+from sqlalchemy.orm import Session
+
 from app.ai.gen.conversation.domain.conversation_service import ConversationService
 from app.ai.gen.llm.application.usecase.generate_response_use_case import GenerateResponseUseCase
 from app.ai.gen.prompt.domain.system_prompt_repository import SystemPromptRepository
@@ -21,7 +23,9 @@ from app.minigame.infrastructure.uow.rps_uow import SqlAlchemyRpsUnitOfWorkFacto
 from app.platform.application.timeout_use_case import TimeoutUseCase
 from app.platform.auth.application.job.token_checker_job import TokenCheckerJob
 from app.platform.auth.application.usecase.handle_token_checker_use_case import HandleTokenCheckerUseCase
+from app.platform.auth.domain.twitch_credentials_repository import TwitchCredentialsRepository
 from app.platform.auth.infrastructure.twitch_auth import TwitchAuth
+from app.platform.auth.infrastructure.twitch_credentials_repository import TwitchCredentialsRepositoryImpl
 from app.platform.command.bonus.application.bonus_command_handler import BonusCommandHandler
 from app.platform.command.bonus.application.bonus_uow import BonusUnitOfWorkFactory
 from app.platform.command.bonus.application.handle_bonus_use_case import HandleBonusUseCase
@@ -79,21 +83,24 @@ class PlatformContainer:
         self,
         session_factory_rw: SessionFactory,
         session_factory_ro: SessionFactory,
-        client_id: str,
-        client_secret: str,
         logger: Logger,
     ):
         self._session_factory_rw = session_factory_rw
         self._session_factory_ro = session_factory_ro
         self._logger = logger
-        self.platform_auth = TwitchAuth(
-            client_id=client_id,
-            client_secret=client_secret,
-            logger=logger,
-        )
+        self.twitch_credentials_repository_factory = SessionScopedFactory(self._twitch_credentials_repository)
+        self.platform_auth = TwitchAuth(logger=logger)
         self.api_client = TwitchHelixClient(self.platform_auth)
-        self._handle_token_checker_use_case = HandleTokenCheckerUseCase(self.platform_auth, logger)
+        self._handle_token_checker_use_case = HandleTokenCheckerUseCase(
+            self.platform_auth,
+            session_factory_ro,
+            self.twitch_credentials_repository_factory,
+            logger,
+        )
         self.token_checker_job = TokenCheckerJob(self._handle_token_checker_use_case, logger)
+
+    def _twitch_credentials_repository(self, session: Session) -> TwitchCredentialsRepository:
+        return TwitchCredentialsRepositoryImpl(session)
 
     def platform_repository(self) -> PlatformRepository:
         return PlatformRepositoryImpl(self.api_client, self._logger)

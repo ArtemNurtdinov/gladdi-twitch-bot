@@ -9,7 +9,6 @@ from app.core.config.domain.model.db import DatabaseConfig
 from app.core.config.domain.model.open_ai import OpenAIConfig
 from app.core.config.domain.model.logging import LoggingConfig
 from app.core.config.domain.model.telegram import TelegramConfig
-from app.core.config.domain.model.twitch import TwitchConfig
 
 
 class ConfigRepositoryImpl(ConfigRepository):
@@ -56,11 +55,6 @@ class ConfigRepositoryImpl(ConfigRepository):
                 bot_token=self._config_source.get_str("TELEGRAM_BOT_TOKEN"),
                 group_id=self._config_source.get_int("TELEGRAM_GROUP_ID"),
                 proxy_url=self._config_source.get_str("TELEGRAM_PROXY_URL"),
-            ),
-            twitch=TwitchConfig(
-                client_id=self._config_source.get_str("TWITCH_CLIENT_ID"),
-                client_secret=self._config_source.get_str("TWITCH_CLIENT_SECRET"),
-                redirect_url=self._config_source.get_str("TWITCH_REDIRECT_URL"),
             ),
             openai=OpenAIConfig(
                 model=self._config_source.get_str("OPENAI_MODEL"),

@@ -45,6 +45,7 @@ from app.periodic_message.domain.repository import PeriodicMessageRepository
 from app.periodic_message.infrastructure.uow.periodic_message_uow import SqlAlchemyPeriodicMessageUnitOfWorkFactory
 from app.platform.auth.application.job.token_checker_job import TokenCheckerJob
 from app.platform.auth.application.usecase.handle_token_checker_use_case import HandleTokenCheckerUseCase
+from app.platform.auth.domain.twitch_credentials_repository import TwitchCredentialsRepository
 from app.platform.auth.platform_auth import PlatformAuth
 from app.platform.chat.infrastructure.twitch_platform_client import TwitchPlatformChatClient
 from app.platform.domain.repository import PlatformRepository
@@ -94,6 +95,7 @@ class BotManagerFactory:
         command_guess_letter: str,
         rps_command_name: str,
         followers_repository_factory: SessionScopedFactory[FollowersRepository],
+        twitch_credentials_repository_factory: SessionScopedFactory[TwitchCredentialsRepository],
         platform_auth: PlatformAuth,
         api_client: ApiClient,
         viewer_cache: ViewerCacheService,
@@ -129,6 +131,7 @@ class BotManagerFactory:
         self._command_guess_letter = command_guess_letter
         self._rps_command_name = rps_command_name
         self._followers_repository_factory = followers_repository_factory
+        self._twitch_credentials_repository_factory = twitch_credentials_repository_factory
         self._platform_auth = platform_auth
         self._api_client = api_client
         self._viewer_cache = viewer_cache
@@ -207,6 +210,8 @@ class BotManagerFactory:
 
         handle_token_checker_use_case = HandleTokenCheckerUseCase(
             platform_auth=self._platform_auth,
+            session_factory=self._session_factory_ro,
+            twitch_credentials_repository_factory=self._twitch_credentials_repository_factory,
             logger=self._logger,
         )
 
