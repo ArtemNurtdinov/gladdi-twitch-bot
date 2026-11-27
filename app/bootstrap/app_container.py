@@ -68,12 +68,7 @@ class AppContainer:
             session_factory_rw=db_rw_session,
             logger=self.logger,
         )
-        self.notification = NotificationContainer(
-            tg_bot_token=self.config.telegram.bot_token,
-            group_id=self.config.telegram.group_id,
-            logger=self.logger,
-            proxy_url=self.config.telegram.proxy_url,
-        )
+        self.notification = NotificationContainer(logger=self.logger)
         self.battle = BattleContainer(session_factory_rw=db_rw_session, session_factory_ro=db_ro_session)
         self.viewer = ViewerContainer()
         self.platform = PlatformContainer(
@@ -183,8 +178,8 @@ class AppContainer:
             viewer_repository_factory=self.viewer.viewer_repository_factory,
             battle_use_case=self.battle.battle_use_case(),
             economy_policy_factory=self.economy.economy_policy_factory,
-            notification_repository=self.notification.notification_repository(),
-            notification_group_id=self.config.telegram.group_id,
+            telegram_settings_repository_factory=self.notification.telegram_settings_repository_factory,
+            notification_client_factory=self.notification,
             get_used_words_use_case=self.minigame.get_used_words_use_case(),
             add_used_words_use_case=self.minigame.add_used_word_use_case(),
             get_user_equipment_use_case=self.equipment.get_user_equipment_use_case(),

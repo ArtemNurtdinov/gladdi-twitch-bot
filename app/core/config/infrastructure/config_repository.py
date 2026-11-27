@@ -7,7 +7,6 @@ from app.core.config.domain.model.bot import BotConfig
 from app.core.config.domain.model.configuration import Config
 from app.core.config.domain.model.db import DatabaseConfig
 from app.core.config.domain.model.logging import LoggingConfig
-from app.core.config.domain.model.telegram import TelegramConfig
 
 
 class ConfigRepositoryImpl(ConfigRepository):
@@ -49,11 +48,6 @@ class ConfigRepositoryImpl(ConfigRepository):
                 level=self._config_source.get_str("LOG_LEVEL", "INFO"),
                 file=self._config_source.get_str("LOG_FILE", "gladdi-twitch-bot.log"),
                 format=self._config_source.get_str("LOG_FORMAT", "%(asctime)s - %(name)s - %(levelname)s - %(message)s"),
-            ),
-            telegram=TelegramConfig(
-                bot_token=self._config_source.get_str("TELEGRAM_BOT_TOKEN"),
-                group_id=self._config_source.get_int("TELEGRAM_GROUP_ID"),
-                proxy_url=self._config_source.get_str("TELEGRAM_PROXY_URL"),
             ),
             bot=BotConfig(
                 prefix=self._config_source.get_str(self._COMMAND_PREFIX),

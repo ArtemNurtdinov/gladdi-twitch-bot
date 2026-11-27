@@ -11,6 +11,7 @@ from app.chat.presentation import chat_routes
 from app.common.infrastructure.db.db import init_db
 from app.follow.presentation import followers_routes
 from app.joke.presentation.api import joke_routes
+from app.notification.presentation import telegram_settings_routes
 from app.periodic_message.presentation.api import periodic_message_routes
 from app.platform.auth.presentation import twitch_credentials_routes
 from app.shop.presentation.api import shop_routes
@@ -56,6 +57,7 @@ class Application:
         self.fast_api.include_router(bot_routes.router, prefix="/api/v1/bot", tags=["Bot Manager"])
         self.fast_api.include_router(bot_twitch_routes.router, prefix="/api/v1/bot", tags=["Twitch Bot"])
         self.fast_api.include_router(twitch_credentials_routes.admin_router, prefix="/api/v1/bot", tags=["Twitch"])
+        self.fast_api.include_router(telegram_settings_routes.admin_router, prefix="/api/v1/telegram", tags=["Telegram"])
         self.fast_api.include_router(joke_routes.router, prefix="/api/v1/jokes", tags=["Jokes"])
         self.fast_api.include_router(periodic_message_routes.router, prefix="/api/v1/periodic-messages", tags=["Periodic Messages"])
         self.fast_api.include_router(stream_routes.router, prefix="/api/v1/streams", tags=["Streams"])

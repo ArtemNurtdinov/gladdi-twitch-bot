@@ -15,8 +15,6 @@ GLaDDi — бот для Twitch со встроенной админкой.
 
 ## Переменные окружения
 
-- `TELEGRAM_BOT_TOKEN` — токен телеграм-бота (не обязателен)
-- `TELEGRAM_GROUP_ID` — тг-группа для анонса стрима и итогов. Оба значения нужны вместе, иначе уведомления не отправляются
 - `PORT` — порт API (по умолчанию 8003)
 - `DATABASE_URL` — урл базы данных (PostgreSQL)
 - `COMMAND_PREFIX` - префикс для команд
@@ -43,9 +41,6 @@ GLaDDi — бот для Twitch со встроенной админкой.
 ```env
 ACCESS_SECRET_KEY=...
 ACCESS_SECRET_ALGORITHM=HS256
-
-TELEGRAM_BOT_TOKEN=123456789:AAAbbbCccDddEeeFffGggHhhIiiJjjKkkL
-TELEGRAM_GROUP_ID=-1009876543210
 
 HOST=0.0.0.0
 PORT=8003

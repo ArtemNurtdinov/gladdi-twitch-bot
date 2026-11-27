@@ -9,7 +9,9 @@ from app.common.infrastructure.db.types import SessionFactory
 from app.core.logger.domain.logger import Logger
 from app.economy.domain.models import TransactionType
 from app.minigame.domain.minigame_repository import MinigameRepository
-from app.notification.domain.repository import NotificationRepository
+from app.notification.domain.client_factory import NotificationClientFactory
+from app.notification.domain.model.telegram_settings import TelegramSettings
+from app.notification.domain.telegram_settings_repository import TelegramSettingsRepository
 from app.platform.domain.repository import PlatformRepository
 from app.stream.application.uow.stream_status_uow import StreamStatusUnitOfWorkFactory
 from app.stream.domain.model.info import StreamInfo
@@ -24,8 +26,8 @@ class HandleStreamStatusUseCase:
         platform_repository: PlatformRepository,
         stream_status_uow: StreamStatusUnitOfWorkFactory,
         minigame_repository: MinigameRepository,
-        notification_repository: NotificationRepository,
-        notification_group_id: int | None,
+        telegram_settings_repository_factory: SessionScopedFactory[TelegramSettingsRepository],
+        notification_client_factory: NotificationClientFactory,
         generate_response_use_case_factory: SessionScopedFactory[GenerateResponseUseCase],
         state: ChatSummaryState,
         session_ro_factory: SessionFactory,
@@ -36,8 +38,8 @@ class HandleStreamStatusUseCase:
         self._platform_repository = platform_repository
         self._stream_status_uow = stream_status_uow
         self._minigame_repository = minigame_repository
-        self._notification_repository = notification_repository
-        self._notification_group_id = notification_group_id
+        self._telegram_settings_repository_factory = telegram_settings_repository_factory
+        self._notification_client_factory = notification_client_factory
         self._generate_response_use_case_factory = generate_response_use_case_factory
         self._state = state
         self._session_ro = session_ro_factory
@@ -145,7 +147,8 @@ class HandleStreamStatusUseCase:
         return StreamStatistics(total_messages, unique_users, top_user, total_battles, top_winner)
 
     async def _stream_announcement(self, channel_name: str, game_name: str | None, title: str | None):
-        if self._notification_group_id is None:
+        settings = self._load_telegram_settings()
+        if settings is None or not settings.bot_token or settings.group_id is None:
             return
         prompt = (
             f"Объяви начало стрима!"
@@ -159,7 +162,7 @@ class HandleStreamStatusUseCase:
                 prompt, channel_name, include_history=False
             )
         try:
-            await self._notify(result)
+            await self._notify(result, settings)
         except Exception as e:
             self._logger.log_exception("Ошибка отправки анонса в Telegram:", e)
 
@@ -236,7 +239,14 @@ class HandleStreamStatusUseCase:
         except Exception as e:
             self._logger.log_exception("Ошибка отправки итога стрима в Telegram:", e)
 
-    async def _notify(self, text: str) -> None:
-        if self._notification_group_id is None:
+    def _load_telegram_settings(self) -> TelegramSettings | None:
+        with self._session_ro() as session:
+            return self._telegram_settings_repository_factory.get(session).get_settings()
+
+    async def _notify(self, text: str, settings: TelegramSettings | None = None) -> None:
+        if settings is None:
+            settings = self._load_telegram_settings()
+        if settings is None or not settings.bot_token or settings.group_id is None:
             return
-        await self._notification_repository.send_notification(chat_id=self._notification_group_id, text=text)
+        repository = self._notification_client_factory.create(settings.bot_token, settings.proxy_url)
+        await repository.send_notification(chat_id=settings.group_id, text=text)

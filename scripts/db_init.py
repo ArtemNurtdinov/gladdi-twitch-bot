@@ -2,7 +2,6 @@ from sqlalchemy import text
 
 from app.ai.gen.conversation.infrastructure.db.ai_message import AIMessage
 from app.ai.gen.llm.infrastructure.db.openai_settings import OpenAISettingsRow
-from app.platform.auth.infrastructure.db.twitch_credentials import TwitchCredentialsRow
 from app.ai.gen.prompt.infrastructure.db.system_prompt import SystemPromptRow
 from app.auth.application.dto import UserCreateDto, UserRole
 from app.auth.application.mapper.user_mapper import UserMapper
@@ -23,7 +22,9 @@ from app.equipment.infrastructure.db.user_equipment import UserEquipment
 from app.follow.infrastructure.db.follower import ChannelFollowerRow
 from app.joke.infrastructure.db.configuration import JokesConfigurationRow
 from app.minigame.infrastructure.db.word_history import WordHistory
+from app.notification.infrastructure.db.telegram_settings import TelegramSettingsRow
 from app.periodic_message.infrastructure.db.periodic_message import PeriodicMessageRow
+from app.platform.auth.infrastructure.db.twitch_credentials import TwitchCredentialsRow
 from app.shop.infrastructure.db.model.shop_item import ShopItem
 from app.stream.infrastructure.db.stream import Stream
 from app.viewer.session.infrastructure.db.model.viewer_session import StreamViewerSession
@@ -70,6 +71,7 @@ def create_tables():
             ShopItem.__table__.create(bind=connection, checkfirst=True)
             JokesConfigurationRow.__table__.create(bind=connection, checkfirst=True)
             PeriodicMessageRow.__table__.create(bind=connection, checkfirst=True)
+            TelegramSettingsRow.__table__.create(bind=connection, checkfirst=True)
         print("Таблицы успешно созданы!")
 
         with get_engine().connect() as connection:

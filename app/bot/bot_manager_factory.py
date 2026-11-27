@@ -37,7 +37,8 @@ from app.minigame.application.use_case.start_rps_game_use_case import StartRpsGa
 from app.minigame.application.use_case.start_word_game_use_case import StartWordGameUseCase
 from app.minigame.domain.minigame_repository import MinigameRepository
 from app.minigame.infrastructure.uow.minigame_uow import SqlAlchemyMinigameUnitOfWorkFactory
-from app.notification.domain.repository import NotificationRepository
+from app.notification.domain.client_factory import NotificationClientFactory
+from app.notification.domain.telegram_settings_repository import TelegramSettingsRepository
 from app.periodic_message.application.job.post_periodic_messages_job import PostPeriodicMessagesJob
 from app.periodic_message.application.usecase.handle_post_periodic_messages_use_case import HandlePostPeriodicMessagesUseCase
 from app.periodic_message.domain.repository import PeriodicMessageRepository
@@ -80,8 +81,8 @@ class BotManagerFactory:
         viewer_repository_factory: SessionScopedFactory[ViewerRepository],
         battle_use_case: BattleUseCase,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
-        notification_repository: NotificationRepository,
-        notification_group_id: int | None,
+        telegram_settings_repository_factory: SessionScopedFactory[TelegramSettingsRepository],
+        notification_client_factory: NotificationClientFactory,
         get_used_words_use_case: GetUsedWordsUseCase,
         add_used_words_use_case: AddUsedWordsUseCase,
         get_user_equipment_use_case: GetUserEquipmentUseCase,
@@ -115,8 +116,8 @@ class BotManagerFactory:
         self._viewer_repository_factory = viewer_repository_factory
         self._battle_use_case = battle_use_case
         self._economy_policy_factory = economy_policy_factory
-        self._notification_repository = notification_repository
-        self._notification_group_id = notification_group_id
+        self._telegram_settings_repository_factory = telegram_settings_repository_factory
+        self._notification_client_factory = notification_client_factory
         self._get_used_words_use_case = get_used_words_use_case
         self._add_used_words_use_case = add_used_words_use_case
         self._get_user_equipment_use_case = get_user_equipment_use_case
@@ -230,8 +231,8 @@ class BotManagerFactory:
             platform_repository=self._platform_repository,
             stream_status_uow=stream_status_uow_factory,
             minigame_repository=self._minigame_repository,
-            notification_repository=self._notification_repository,
-            notification_group_id=self._notification_group_id,
+            telegram_settings_repository_factory=self._telegram_settings_repository_factory,
+            notification_client_factory=self._notification_client_factory,
             generate_response_use_case_factory=self._generate_response_use_case_factory,
             state=self._chat_summary_state,
             session_ro_factory=self._session_factory_ro,
