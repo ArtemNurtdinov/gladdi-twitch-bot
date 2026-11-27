@@ -201,7 +201,6 @@ class AppContainer:
             followers_repository_factory=self.follow.followers_repository_factory,
             twitch_credentials_repository_factory=self.platform.twitch_credentials_repository_factory,
             platform_auth=self.platform.platform_auth,
-            api_client=self.platform.api_client,
             viewer_cache=viewer_cache,
             prompt_service=self.ai.prompt_service,
             logger=self.logger,

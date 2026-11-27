@@ -16,7 +16,6 @@ from app.chat.infrastructure.uow.chat_use_case_uow import SqlAlchemyChatUseCaseU
 from app.common.infrastructure.db.session_scoped_factory import SessionScopedFactory
 from app.common.infrastructure.db.types import SessionFactory
 from app.core.logger.domain.logger import Logger
-from app.core.network.api.client import ApiClient
 from app.economy.domain.economy_policy import EconomyPolicy
 from app.equipment.application.get_user_equipment_use_case import GetUserEquipmentUseCase
 from app.follow.application.usecases.handle_followers_sync_use_case import HandleFollowersSyncUseCase
@@ -97,7 +96,6 @@ class BotManagerFactory:
         followers_repository_factory: SessionScopedFactory[FollowersRepository],
         twitch_credentials_repository_factory: SessionScopedFactory[TwitchCredentialsRepository],
         platform_auth: PlatformAuth,
-        api_client: ApiClient,
         viewer_cache: ViewerCacheService,
         prompt_service: PromptService,
         logger: Logger,
@@ -133,7 +131,6 @@ class BotManagerFactory:
         self._followers_repository_factory = followers_repository_factory
         self._twitch_credentials_repository_factory = twitch_credentials_repository_factory
         self._platform_auth = platform_auth
-        self._api_client = api_client
         self._viewer_cache = viewer_cache
         self._prompt_service = prompt_service
         self._logger = logger
@@ -355,7 +352,6 @@ class BotManagerFactory:
             handle_restore_stream_use_case=handle_restore_stream_use_case,
             platform_chat_client=self._platform_chat_client,
             task_runner=task_runner,
-            api_client=self._api_client,
             platform_repository=self._platform_repository,
             platform_auth=self._platform_auth,
         )

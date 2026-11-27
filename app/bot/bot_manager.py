@@ -5,7 +5,6 @@ from app.bot.domain.model.status import BotStatus
 from app.bot.presentation.api.model.response.action import BotActionResultResponse
 from app.bot.presentation.api.model.response.status import BotStatusResponse
 from app.core.logger.domain.logger import Logger
-from app.core.network.api.client import ApiClient
 from app.platform.auth.platform_auth import PlatformAuth
 from app.platform.chat.infrastructure.twitch_platform_client import TwitchPlatformChatClient
 from app.platform.domain.repository import PlatformRepository
@@ -22,7 +21,6 @@ class BotManager:
         handle_restore_stream_use_case: HandleRestoreStreamContextUseCase,
         platform_chat_client: TwitchPlatformChatClient,
         task_runner: BackgroundTaskRunner,
-        api_client: ApiClient,
         platform_repository: PlatformRepository,
         platform_auth: PlatformAuth,
     ):
@@ -31,7 +29,6 @@ class BotManager:
         self._handle_restore_stream_use_case = handle_restore_stream_use_case
         self._platform_chat_client = platform_chat_client
         self._task_runner = task_runner
-        self._api_client = api_client
         self._platform_repository = platform_repository
         self._platform_auth = platform_auth
 
@@ -89,7 +86,6 @@ class BotManager:
                 return BotActionResultResponse(**self.get_status().model_dump(), message="Бот уже остановлен")
             try:
                 self._status: BotStatus = BotStatus.STOPPED
-                await self._api_client.close()
                 await self._task_runner.cancel_all()
                 await self._platform_chat_client.stop_chat()
             except asyncio.CancelledError:
