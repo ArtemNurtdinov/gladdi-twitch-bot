@@ -33,6 +33,7 @@ class BotManager:
         self._platform_auth = platform_auth
 
         self._status: BotStatus = BotStatus.STOPPED
+        self._channel_name: str | None = None
         self._started_at: datetime | None = None
         self._last_error: str | None = None
         self._lock = asyncio.Lock()
@@ -51,7 +52,8 @@ class BotManager:
 
     def get_status(self) -> BotStatusResponse:
         started_at = self._started_at.isoformat() if self._started_at else None
-        return BotStatusResponse(status=self._status, started_at=started_at, last_error=self._last_error)
+        channel_name = self._channel_name if self._status == BotStatus.RUNNING else None
+        return BotStatusResponse(status=self._status, channel_name=channel_name, started_at=started_at, last_error=self._last_error)
 
     async def start_bot(self, channel_name: str) -> BotActionResultResponse:
         async with self._lock:
@@ -71,6 +73,7 @@ class BotManager:
 
             self._task_runner.start_all(channel_name=channel_name, bot_name=bot_name)
             self._status = BotStatus.RUNNING
+            self._channel_name = channel_name
             self._started_at = datetime.now(UTC)
             self._last_error = None
             self._task = asyncio.create_task(self._platform_chat_client.start_chat())
@@ -86,6 +89,7 @@ class BotManager:
                 return BotActionResultResponse(**self.get_status().model_dump(), message="Бот уже остановлен")
             try:
                 self._status: BotStatus = BotStatus.STOPPED
+                self._channel_name = None
                 await self._task_runner.cancel_all()
                 await self._platform_chat_client.stop_chat()
             except asyncio.CancelledError:
