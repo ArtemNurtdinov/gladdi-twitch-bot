@@ -12,6 +12,8 @@ class OpenAISettingsRow(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     api_key: Mapped[str] = mapped_column(Text, nullable=False)
+    model: Mapped[str | None] = mapped_column(Text, nullable=True)
+    proxy_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
@@ -20,4 +22,9 @@ class OpenAISettingsRow(Base):
     )
 
     def to_domain(self) -> OpenAISettings:
-        return OpenAISettings(api_key=str(self.api_key), updated_at=self.updated_at)
+        return OpenAISettings(
+            api_key=str(self.api_key),
+            model=str(self.model) if self.model else None,
+            proxy_url=str(self.proxy_url) if self.proxy_url else None,
+            updated_at=self.updated_at,
+        )

@@ -26,12 +26,10 @@ class AIContainer:
         self,
         session_factory_rw: SessionFactory,
         session_factory_ro: SessionFactory,
-        openai_model: str,
-        openai_proxy_url: str | None,
     ):
         self._session_factory_rw = session_factory_rw
         self._session_factory_ro = session_factory_ro
-        self._chat_client = OpenAIChatClient(model=openai_model, proxy_url=openai_proxy_url)
+        self._chat_client = OpenAIChatClient()
         self.intent_detector = IntentDetectorClientImpl()
         self.prompt_service = PromptService()
         self.openai_settings_repository_factory = SessionScopedFactory(self._openai_settings_repository)

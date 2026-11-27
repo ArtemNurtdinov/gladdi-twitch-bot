@@ -15,6 +15,8 @@ class GetIntentFromTextUseCase:
             settings = uow.get_openai_settings()
             if settings is None or not settings.api_key:
                 raise LLMClientError("Ключ ChatGPT не задан")
+            if not settings.model:
+                raise LLMClientError("Модель ChatGPT не задана")
             llm_repository = uow.llm_repository
             detector = uow.intent_detector
         return await detector.validate_intent_via_llm(detected_intent, text, llm_repository, settings)

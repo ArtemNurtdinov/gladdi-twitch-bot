@@ -5,4 +5,6 @@ from datetime import datetime
 @dataclass(frozen=True)
 class OpenAISettings:
     api_key: str
+    model: str | None
+    proxy_url: str | None
     updated_at: datetime

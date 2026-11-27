@@ -19,8 +19,6 @@ GLaDDi — бот для Twitch со встроенной админкой.
 - `TELEGRAM_GROUP_ID` — тг-группа для анонса стрима и итогов. Оба значения нужны вместе, иначе уведомления не отправляются
 - `PORT` — порт API (по умолчанию 8003)
 - `DATABASE_URL` — урл базы данных (PostgreSQL)
-- `OPENAI_MODEL` — имя модели ChatGPT
-- `OPENAI_PROXY_URL` — необязательный прокси для ChatGPT, например `socks5://host.docker.internal:10808`
 - `COMMAND_PREFIX` - префикс для команд
 - `COMMAND_ROLL` - команда для ставки (слот-машина)
 - `COMMAND_FOLLOWAGE` - просмотр времени отслеживания канала
@@ -53,9 +51,6 @@ HOST=0.0.0.0
 PORT=8003
 
 DATABASE_URL=postgresql://user:pass@host:5432/dbname
-
-OPENAI_MODEL=gpt-6-luna
-OPENAI_PROXY_URL=socks5://host.docker.internal:10808
 
 COMMAND_PREFIX=!
 COMMAND_ROLL=ставка

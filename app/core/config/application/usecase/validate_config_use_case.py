@@ -18,9 +18,6 @@ class ValidateConfigUseCase:
         if not config.db.url:
             missing.append("DATABASE_URL")
 
-        if not config.openai.model:
-            missing.append("OPENAI_MODEL")
-
         if missing:
             missing_list = ", ".join(sorted(missing))
             raise ConfigurationException(f"Missing required configuration keys: {missing_list}")

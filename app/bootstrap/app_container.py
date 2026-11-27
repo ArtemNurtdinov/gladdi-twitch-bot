@@ -49,8 +49,6 @@ class AppContainer:
         self.ai = AIContainer(
             session_factory_ro=db_ro_session,
             session_factory_rw=db_rw_session,
-            openai_model=self.config.openai.model,
-            openai_proxy_url=self.config.openai.proxy_url,
         )
         self.shop = ShopContainer()
         self.periodic_message = PeriodicMessageContainer()

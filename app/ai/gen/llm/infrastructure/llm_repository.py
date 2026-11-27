@@ -12,4 +12,6 @@ class LLMRepositoryImpl(LLMRepository):
     async def generate_ai_response(self, user_messages: list[AIMessage], settings: OpenAISettings) -> AIAssistantResponse:
         if not settings.api_key:
             raise LLMClientError("Ключ ChatGPT не задан")
-        return await self._chat_client.generate(user_messages, settings.api_key)
+        if not settings.model:
+            raise LLMClientError("Модель ChatGPT не задана")
+        return await self._chat_client.generate(user_messages, settings.api_key, settings.model, settings.proxy_url)

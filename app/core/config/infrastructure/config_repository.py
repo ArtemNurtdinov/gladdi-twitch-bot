@@ -6,7 +6,6 @@ from app.core.config.domain.model.application import ApplicationConfig
 from app.core.config.domain.model.bot import BotConfig
 from app.core.config.domain.model.configuration import Config
 from app.core.config.domain.model.db import DatabaseConfig
-from app.core.config.domain.model.open_ai import OpenAIConfig
 from app.core.config.domain.model.logging import LoggingConfig
 from app.core.config.domain.model.telegram import TelegramConfig
 
@@ -55,10 +54,6 @@ class ConfigRepositoryImpl(ConfigRepository):
                 bot_token=self._config_source.get_str("TELEGRAM_BOT_TOKEN"),
                 group_id=self._config_source.get_int("TELEGRAM_GROUP_ID"),
                 proxy_url=self._config_source.get_str("TELEGRAM_PROXY_URL"),
-            ),
-            openai=OpenAIConfig(
-                model=self._config_source.get_str("OPENAI_MODEL"),
-                proxy_url=self._config_source.get_str("OPENAI_PROXY_URL"),
             ),
             bot=BotConfig(
                 prefix=self._config_source.get_str(self._COMMAND_PREFIX),

@@ -69,6 +69,8 @@ class StartWordGameUseCase:
             settings = self._openai_settings_repository_factory.get(session).get_settings()
             if settings is None or not settings.api_key:
                 raise LLMClientError("Ключ ChatGPT не задан")
+            if not settings.model:
+                raise LLMClientError("Модель ChatGPT не задана")
             system_prompt = self._system_prompt_repository_factory.get(session).get_system_prompt(channel_name)
             ai_messages = [AIMessage(role=Role.SYSTEM, content=system_prompt.prompt), AIMessage(role=Role.USER, content=prompt)]
         assistant_response = await self._llm_repository.generate_ai_response(ai_messages, settings)

@@ -14,6 +14,8 @@ class GenerateResponseUseCase:
             settings = uow.openai_settings_repository.get_settings()
             if settings is None or not settings.api_key:
                 raise LLMClientError("Ключ ChatGPT не задан")
+            if not settings.model:
+                raise LLMClientError("Модель ChatGPT не задана")
             system_prompt = uow.system_prompt_repository.get_system_prompt(channel_name)
             if include_history:
                 messages = uow.conversation_service.get_last_messages(channel_name=channel_name, system_prompt=system_prompt.prompt)
