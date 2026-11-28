@@ -3,6 +3,7 @@ from datetime import datetime
 
 from app.betting.application.betting_service import BettingService
 from app.betting.domain.model.rarity import RarityLevel
+from app.betting.domain.model.slot_emoji import SlotEmoji
 from app.betting.domain.models import EmojiConfig
 from app.economy.domain.models import TransactionType
 from app.equipment.application.defense.calculate_timeout_use_case import CalculateTimeoutUseCase
@@ -11,6 +12,10 @@ from app.equipment.domain.model.user_equipment import UserEquipment
 from app.platform.command.roll.application.model import RollDTO, RollTimeoutAction, RollUseCaseResult
 from app.platform.command.roll.application.roll_uow import RollUnitOfWorkFactory
 from app.shop.domain.model.effect import MaxBetIncreaseEffect
+
+
+def _rarity_by_name(slot_emojis: list[SlotEmoji]) -> dict[str, RarityLevel]:
+    return {emoji.name: emoji.rarity for emoji in slot_emojis}
 
 
 def _get_max_bet_amount(equipment: list[UserEquipment]) -> int:
@@ -136,10 +141,29 @@ class HandleRollUseCase:
             messages.append(result)
             return RollUseCaseResult(messages=messages, timeout_action=None, new_last_roll_time=new_last_roll_time)
 
-        emojis = EmojiConfig.get_emojis_list()
-        weights = EmojiConfig.get_weights_list()
-        slot_results = random.choices(emojis, weights=weights, k=3)
+        with self._unit_of_work_factory.create(read_only=True) as uow:
+            slot_emojis = [emoji for emoji in uow.slot_emoji_repository.list_by_channel(command_roll.channel_name) if emoji.weight > 0]
+        if not slot_emojis:
+            result = f"@{command_roll.display_name}, слот не настроен."
+            with self._unit_of_work_factory.create() as uow:
+                uow.chat_use_case.save_chat_message(
+                    channel_name=command_roll.channel_name,
+                    user_name=command_roll.user_name,
+                    content=command_roll.message,
+                    current_time=command_roll.occurred_at,
+                )
+                uow.chat_use_case.save_chat_message(
+                    channel_name=command_roll.channel_name,
+                    user_name=command_roll.bot_name,
+                    content=result,
+                    current_time=command_roll.occurred_at,
+                )
+            messages.append(result)
+            return RollUseCaseResult(messages=messages, timeout_action=None, new_last_roll_time=command_roll.last_roll_time)
+
+        slot_results = random.choices([emoji.name for emoji in slot_emojis], weights=[emoji.weight for emoji in slot_emojis], k=3)
         slot_result_string = EmojiConfig.format_slot_result(slot_results)
+        rarities = _rarity_by_name(slot_emojis)
 
         unique_results = set(slot_results)
         if len(unique_results) == 1:
@@ -149,10 +173,10 @@ class HandleRollUseCase:
         else:
             result_type = "miss"
 
-        with self._unit_of_work_factory.create(read_only=True) as uow:
-            rarity_level = uow.betting_service.determine_correct_rarity(slot_result=slot_result_string, result_type=result_type)
-
         with self._unit_of_work_factory.create() as uow:
+            rarity_level = uow.betting_service.determine_correct_rarity(
+                slot_result=slot_result_string, result_type=result_type, rarities=rarities
+            )
             user_balance = uow.economy_policy.subtract_balance(
                 channel_name=command_roll.channel_name,
                 user_name=command_roll.user_name,

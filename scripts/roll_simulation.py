@@ -5,7 +5,11 @@ from dataclasses import dataclass
 from app.betting.application.betting_service import BettingService
 from app.betting.application.rarity_identifier import RarityIdentifier
 from app.betting.domain.model.rarity import RarityLevel
+from app.betting.domain.model.slot_emoji import SlotEmoji
 from app.betting.domain.models import EmojiConfig
+from app.betting.infrastructure.slot_emoji_repository import SlotEmojiRepositoryImpl
+from app.common.infrastructure.db.db import db_ro_session, init_db
+from app.core.di.application_container import ApplicationContainer
 
 
 @dataclass
@@ -17,12 +21,10 @@ class MockBettingRepo:
         return []
 
 
-def run_one_spin(bet_amount: int, betting_service: BettingService) -> tuple[str, str, RarityLevel, int]:
-    """Один спин: возвращает (slot_result_string, result_type, rarity_level, payout)."""
-    emojis = EmojiConfig.get_emojis_list()
-    weights = EmojiConfig.get_weights_list()
-    slot_results = random.choices(emojis, weights=weights, k=3)
+def run_one_spin(bet_amount: int, betting_service: BettingService, slot_emojis: list[SlotEmoji]) -> tuple[str, str, RarityLevel, int]:
+    slot_results = random.choices([emoji.name for emoji in slot_emojis], weights=[emoji.weight for emoji in slot_emojis], k=3)
     slot_result_string = EmojiConfig.format_slot_result(slot_results)
+    rarities = {emoji.name: emoji.rarity for emoji in slot_emojis}
 
     unique_results = set(slot_results)
     if len(unique_results) == 1:
@@ -32,7 +34,7 @@ def run_one_spin(bet_amount: int, betting_service: BettingService) -> tuple[str,
     else:
         result_type = "miss"
 
-    rarity_level = betting_service.determine_correct_rarity(slot_result=slot_result_string, result_type=result_type)
+    rarity_level = betting_service.determine_correct_rarity(slot_result=slot_result_string, result_type=result_type, rarities=rarities)
 
     base_payout = BettingService.RARITY_MULTIPLIERS.get(rarity_level, 0.2) * bet_amount
     if result_type == "jackpot":
@@ -50,6 +52,15 @@ def main() -> None:
     total_rolls = 1_000_000
     bet_amount = BettingService.BET_COST  # 50
 
+    channel_name = "artemnefrit"
+    app_container = ApplicationContainer()
+    init_db(app_container.config.db)
+    with db_ro_session() as session:
+        slot_emojis = [emoji for emoji in SlotEmojiRepositoryImpl(session).list_by_channel(channel_name) if emoji.weight > 0]
+    if not slot_emojis:
+        print(f"Слот не настроен: у канала {channel_name} нет смайликов с весом больше нуля")
+        return
+
     betting_service = BettingService(repo=MockBettingRepo(), rarity_identifier=RarityIdentifier())
 
     total_wagered = 0
@@ -65,7 +76,7 @@ def main() -> None:
     start = time.perf_counter()
 
     for i in range(total_rolls):
-        _, result_type, rarity_level, payout = run_one_spin(bet_amount, betting_service)
+        _, result_type, rarity_level, payout = run_one_spin(bet_amount, betting_service, slot_emojis)
         total_wagered += bet_amount
         total_payout += payout
         result_counts[result_type] += 1

@@ -13,6 +13,7 @@ from app.auth.infrastructure.db.user import User
 from app.auth.infrastructure.password_hasher import BcryptPasswordHasher
 from app.battle.infrastructure.db.battle_history import BattleHistory
 from app.betting.infrastructure.db.bet_history import BetHistory
+from app.betting.infrastructure.db.slot_emoji import SlotEmojiRow
 from app.chat.infrastructure.db.chat_message import ChatMessage
 from app.common.infrastructure.db.db import db_ro_session, db_rw_session, get_engine, init_db
 from app.core.di.application_container import ApplicationContainer
@@ -56,6 +57,7 @@ def create_tables():
             ChatMessage.__table__.create(bind=connection, checkfirst=True)
             BattleHistory.__table__.create(bind=connection, checkfirst=True)
             BetHistory.__table__.create(bind=connection, checkfirst=True)
+            SlotEmojiRow.__table__.create(bind=connection, checkfirst=True)
             UserBalance.__table__.create(bind=connection, checkfirst=True)
             TransactionHistory.__table__.create(bind=connection, checkfirst=True)
             UserEquipment.__table__.create(bind=connection, checkfirst=True)

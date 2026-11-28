@@ -5,6 +5,7 @@ from starlette.middleware.cors import CORSMiddleware
 from app.ai.gen.llm.presentation import openai_key_routes
 from app.ai.gen.prompt.presentation import system_prompt_routes
 from app.auth.presentation import auth_routes
+from app.betting.presentation import slot_emoji_routes
 from app.bootstrap.app_container import AppContainer
 from app.bot.presentation.api import bot_routes, bot_twitch_routes
 from app.chat.presentation import chat_routes
@@ -64,6 +65,7 @@ class Application:
         self.fast_api.include_router(followers_routes.router, prefix="/api/v1/followers", tags=["Followers"])
         self.fast_api.include_router(viewer_routes.router, prefix="/api/v1", tags=["Users"])
         self.fast_api.include_router(shop_routes.router, prefix="/api/v1/shop", tags=["Shop"])
+        self.fast_api.include_router(slot_emoji_routes.admin_router, prefix="/api/v1", tags=["Slot"])
 
     def _setup_health_checks(self):
         @self.fast_api.get("/", tags=["Health"])

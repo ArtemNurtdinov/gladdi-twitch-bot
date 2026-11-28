@@ -26,9 +26,9 @@ class BettingService:
         self._repo = repo
         self._rarity_identifier = rarity_identifier
 
-    def determine_correct_rarity(self, slot_result: str, result_type: str) -> RarityLevel:
+    def determine_correct_rarity(self, slot_result: str, result_type: str, rarities: dict[str, RarityLevel]) -> RarityLevel:
         emojis = EmojiConfig.parse_slot_result(slot_result)
-        return self._rarity_identifier.get_slot_result_rarity(result_type, emojis)
+        return self._rarity_identifier.get_slot_result_rarity(result_type, emojis, rarities)
 
     def save_bet(self, channel_name: str, user_name: str, slot_result: str, result_type: str, rarity_level: RarityLevel):
         self._repo.save_bet_history(channel_name, user_name, slot_result, result_type, rarity_level)

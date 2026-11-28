@@ -3,6 +3,8 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from app.betting.application.betting_service import BettingService
+from app.betting.domain.slot_emoji_repository import SlotEmojiRepository
+from app.betting.infrastructure.slot_emoji_repository import SlotEmojiRepositoryImpl
 from app.chat.application.usecase.chat_use_case import ChatUseCase
 from app.common.infrastructure.db.session_scoped_factory import SessionScopedFactory
 from app.common.infrastructure.db.types import SessionFactory
@@ -18,6 +20,7 @@ class SqlAlchemyRollUnitOfWork(SqlAlchemyUnitOfWorkBase, RollUnitOfWork):
         session: Session,
         economy_policy: EconomyPolicy,
         betting_service: BettingService,
+        slot_emoji_repository: SlotEmojiRepository,
         get_user_equipment_use_case: GetUserEquipmentUseCase,
         chat_use_case: ChatUseCase,
         read_only: bool,
@@ -25,6 +28,7 @@ class SqlAlchemyRollUnitOfWork(SqlAlchemyUnitOfWorkBase, RollUnitOfWork):
         super().__init__(session=session, read_only=read_only)
         self._economy_policy = economy_policy
         self._betting_service = betting_service
+        self._slot_emoji_repository = slot_emoji_repository
         self._get_user_equipment_use_case = get_user_equipment_use_case
         self._chat_use_case = chat_use_case
 
@@ -35,6 +39,10 @@ class SqlAlchemyRollUnitOfWork(SqlAlchemyUnitOfWorkBase, RollUnitOfWork):
     @property
     def betting_service(self) -> BettingService:
         return self._betting_service
+
+    @property
+    def slot_emoji_repository(self) -> SlotEmojiRepository:
+        return self._slot_emoji_repository
 
     @property
     def get_user_equipment_use_case(self) -> GetUserEquipmentUseCase:
@@ -70,6 +78,7 @@ class SqlAlchemyRollUnitOfWorkFactory(SqlAlchemyUnitOfWorkFactory[RollUnitOfWork
             session=db,
             economy_policy=self._economy_policy_factory.get(db),
             betting_service=self._betting_service_factory.get(db),
+            slot_emoji_repository=SlotEmojiRepositoryImpl(db),
             get_user_equipment_use_case=self._get_user_equipment_use_case,
             chat_use_case=self._chat_use_case,
             read_only=read_only,
