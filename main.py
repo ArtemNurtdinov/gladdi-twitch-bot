@@ -15,6 +15,7 @@ from app.joke.presentation.api import joke_routes
 from app.notification.presentation import telegram_settings_routes
 from app.periodic_message.presentation.api import periodic_message_routes
 from app.platform.auth.presentation import twitch_credentials_routes
+from app.platform.command.presentation import command_settings_routes
 from app.shop.presentation.api import shop_routes
 from app.stream.presentation import stream_routes
 from app.viewer.presentation.api import viewer_routes
@@ -66,6 +67,7 @@ class Application:
         self.fast_api.include_router(viewer_routes.router, prefix="/api/v1", tags=["Users"])
         self.fast_api.include_router(shop_routes.router, prefix="/api/v1/shop", tags=["Shop"])
         self.fast_api.include_router(slot_emoji_routes.admin_router, prefix="/api/v1", tags=["Slot"])
+        self.fast_api.include_router(command_settings_routes.admin_router, prefix="/api/v1", tags=["Commands"])
 
     def _setup_health_checks(self):
         @self.fast_api.get("/", tags=["Health"])

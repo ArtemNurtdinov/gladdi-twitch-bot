@@ -4,6 +4,7 @@ from app.platform.chat.application.platform_chat_client import PlatformChatClien
 from app.platform.chat.application.usecase.handle_chat_message_use_case import HandleChatMessageUseCase
 from app.platform.chat.application.usecase.handle_reply_use_case import HandleReplyUseCase
 from app.platform.chat.infrastructure.twitch_chat_client import TwitchChatClient
+from app.platform.command.application.command_settings_cache import CommandSettingsCache
 from app.platform.command.domain.command_handler import CommandHandler
 from app.platform.command.domain.command_router import CommandRouter
 
@@ -14,7 +15,7 @@ class TwitchPlatformChatClient(PlatformChatClient):
         handle_chat_message_use_case: HandleChatMessageUseCase,
         handle_reply_use_case: HandleReplyUseCase,
         command_router: CommandRouter,
-        command_prefix: str,
+        command_settings_cache: CommandSettingsCache,
         help_command_handler: CommandHandler,
         logger: Logger,
     ):
@@ -23,7 +24,7 @@ class TwitchPlatformChatClient(PlatformChatClient):
             handle_chat_message_use_case=handle_chat_message_use_case,
             handle_reply_use_case=handle_reply_use_case,
             command_router=command_router,
-            command_prefix=command_prefix,
+            command_settings_cache=command_settings_cache,
             help_command_handler=help_command_handler,
             logger=logger,
         )

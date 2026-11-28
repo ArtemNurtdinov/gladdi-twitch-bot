@@ -48,6 +48,7 @@ from app.platform.auth.application.usecase.handle_token_checker_use_case import 
 from app.platform.auth.domain.twitch_credentials_repository import TwitchCredentialsRepository
 from app.platform.auth.platform_auth import PlatformAuth
 from app.platform.chat.infrastructure.twitch_platform_client import TwitchPlatformChatClient
+from app.platform.command.domain.command_settings_repository import CommandSettingsRepository
 from app.platform.domain.repository import PlatformRepository
 from app.stream.application.job.stream_status_job import StreamStatusJob
 from app.stream.application.usecase.handle_restore_stream_context_use_case import HandleRestoreStreamContextUseCase
@@ -86,14 +87,10 @@ class BotManagerFactory:
         get_used_words_use_case: GetUsedWordsUseCase,
         add_used_words_use_case: AddUsedWordsUseCase,
         get_user_equipment_use_case: GetUserEquipmentUseCase,
-        prefix: str,
-        guess_number_command_name: str,
+        command_settings_repository_factory: SessionScopedFactory[CommandSettingsRepository],
         system_prompt_repository_factory: SessionScopedFactory[SystemPromptRepository],
         openai_settings_repository_factory: SessionScopedFactory[OpenAISettingsRepository],
         llm_repository: LLMRepository,
-        command_guess_word: str,
-        command_guess_letter: str,
-        rps_command_name: str,
         followers_repository_factory: SessionScopedFactory[FollowersRepository],
         twitch_credentials_repository_factory: SessionScopedFactory[TwitchCredentialsRepository],
         platform_auth: PlatformAuth,
@@ -121,14 +118,10 @@ class BotManagerFactory:
         self._get_used_words_use_case = get_used_words_use_case
         self._add_used_words_use_case = add_used_words_use_case
         self._get_user_equipment_use_case = get_user_equipment_use_case
-        self._prefix = prefix
-        self._guess_number_command_name = guess_number_command_name
+        self._command_settings_repository_factory = command_settings_repository_factory
         self._system_prompt_repository_factory = system_prompt_repository_factory
         self._openai_settings_repository_factory = openai_settings_repository_factory
         self._llm_repository = llm_repository
-        self._command_guess_word = command_guess_word
-        self._command_guess_letter = command_guess_letter
-        self._rps_command_name = rps_command_name
         self._followers_repository_factory = followers_repository_factory
         self._twitch_credentials_repository_factory = twitch_credentials_repository_factory
         self._platform_auth = platform_auth
@@ -256,30 +249,28 @@ class BotManagerFactory:
 
         start_number_guess_game_use_case = StartNumberGuessGameUseCase(
             minigame_repository=self._minigame_repository,
-            prefix=self._prefix,
-            command_name=self._guess_number_command_name,
+            command_settings_repository_factory=self._command_settings_repository_factory,
+            session_ro_factory=self._session_factory_ro,
             send_channel_message=self._platform_chat_client.send_channel_message,
             minigame_uow=minigame_uow_factory,
         )
 
         start_word_game_use_case = StartWordGameUseCase(
             minigame_repository=self._minigame_repository,
-            prefix=self._prefix,
             minigame_uow=minigame_uow_factory,
             db_ro_session=self._session_factory_ro,
             system_prompt_repository_factory=self._system_prompt_repository_factory,
             openai_settings_repository_factory=self._openai_settings_repository_factory,
             llm_repository=self._llm_repository,
-            command_guess_word=self._command_guess_word,
-            command_guess_letter=self._command_guess_letter,
+            command_settings_repository_factory=self._command_settings_repository_factory,
             send_channel_message=self._platform_chat_client.send_channel_message,
             logger=self._logger,
         )
 
         start_rps_game_use_case = StartRpsGameUseCase(
             minigame_repository=self._minigame_repository,
-            prefix=self._prefix,
-            command_name=self._rps_command_name,
+            command_settings_repository_factory=self._command_settings_repository_factory,
+            session_ro_factory=self._session_factory_ro,
             send_channel_message=self._platform_chat_client.send_channel_message,
             minigame_uow=minigame_uow_factory,
         )

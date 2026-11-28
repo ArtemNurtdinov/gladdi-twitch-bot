@@ -89,7 +89,6 @@ class AppContainer:
 
         commands = CommandRegistry(
             CommandRegistryDeps(
-                bot=self.config.bot,
                 platform=self.platform,
                 chat=self.chat,
                 ai=self.ai,
@@ -149,7 +148,7 @@ class AppContainer:
                 db_ro_session=db_ro_session,
             ),
             command_router=command_router,
-            command_prefix=self.config.bot.prefix,
+            command_settings_cache=self.platform.command_settings_cache,
             help_command_handler=help_command_handler,
             logger=self.logger,
         )
@@ -183,14 +182,10 @@ class AppContainer:
             get_used_words_use_case=self.minigame.get_used_words_use_case(),
             add_used_words_use_case=self.minigame.add_used_word_use_case(),
             get_user_equipment_use_case=self.equipment.get_user_equipment_use_case(),
-            prefix=self.config.bot.prefix,
-            guess_number_command_name=self.config.bot.command_guess,
+            command_settings_repository_factory=self.platform.command_settings_repository_factory,
             system_prompt_repository_factory=self.ai.system_prompt_repository_factory,
             openai_settings_repository_factory=self.ai.openai_settings_repository_factory,
             llm_repository=self.ai.llm_repository,
-            command_guess_word=self.config.bot.command_guess_word,
-            command_guess_letter=self.config.bot.command_guess_letter,
-            rps_command_name=self.config.bot.command_rps,
             followers_repository_factory=self.follow.followers_repository_factory,
             twitch_credentials_repository_factory=self.platform.twitch_credentials_repository_factory,
             platform_auth=self.platform.platform_auth,

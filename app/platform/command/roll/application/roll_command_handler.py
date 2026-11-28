@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from app.platform.application.timeout_use_case import TimeoutUseCase
 from app.platform.command.domain.command_handler import CommandHandler
+from app.platform.command.domain.model.command_settings import CommandSettings
 from app.platform.command.roll.application.handle_roll_use_case import HandleRollUseCase
 from app.platform.command.roll.application.model import RollDTO
 
@@ -12,13 +13,9 @@ class RollCommandHandler(CommandHandler):
 
     def __init__(
         self,
-        command_prefix: str,
-        command_name: str,
         handle_roll_use_case: HandleRollUseCase,
         timeout_use_case: TimeoutUseCase,
     ):
-        self.command_prefix = command_prefix
-        self.command_name = command_name
         self._handle_roll_use_case = handle_roll_use_case
         self.roll_cooldowns: dict[str, datetime] = {}
         self._timeout_use_case = timeout_use_case
@@ -40,15 +37,15 @@ class RollCommandHandler(CommandHandler):
         for nickname in nicknames:
             del self.roll_cooldowns[nickname]
 
-    async def handle(self, channel_name: str, user_name: str, message: str) -> str:
-        tail = message[len(self.command_prefix + self.command_name) :].strip()
+    async def handle(self, channel_name: str, user_name: str, message: str, settings: CommandSettings) -> str:
+        tail = message[len(settings.prefix + settings.roll) :].strip()
         amount = tail or None
 
         self._cleanup_old_cooldowns()
 
         dto = RollDTO(
-            command_prefix=self.command_prefix,
-            command_name=self.command_name,
+            command_prefix=settings.prefix,
+            command_name=settings.roll,
             channel_name=channel_name,
             display_name=user_name,
             user_name=user_name.lower(),

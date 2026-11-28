@@ -4,18 +4,15 @@ from app.platform.application.timeout_use_case import TimeoutUseCase
 from app.platform.command.battle.application.handle_battle_use_case import HandleBattleUseCase
 from app.platform.command.battle.application.model import BattleDTO
 from app.platform.command.domain.command_handler import CommandHandler
+from app.platform.command.domain.model.command_settings import CommandSettings
 
 
 class BattleCommandHandler(CommandHandler):
     def __init__(
         self,
-        command_prefix: str,
-        command_name: str,
         handle_battle_use_case: HandleBattleUseCase,
         timeout_use_case: TimeoutUseCase,
     ):
-        self._command_prefix = command_prefix
-        self._command_name = command_name
         self._handle_battle_use_case = handle_battle_use_case
         self._timeout_use_case = timeout_use_case
         self._bot_name: str | None = None
@@ -23,7 +20,7 @@ class BattleCommandHandler(CommandHandler):
     def apply_bot_name(self, bot_name) -> None:
         self._bot_name = bot_name
 
-    async def handle(self, channel_name: str, user_name: str, message: str) -> str:
+    async def handle(self, channel_name: str, user_name: str, message: str, settings: CommandSettings) -> str:
         battle = BattleDTO(
             channel_name=channel_name,
             display_name=user_name,
@@ -31,7 +28,7 @@ class BattleCommandHandler(CommandHandler):
             bot_name=self._bot_name.lower(),
             occurred_at=datetime.now(UTC),
             message=message,
-            command_call=f"{self._command_prefix}{self._command_name}",
+            command_call=f"{settings.prefix}{settings.fight}",
         )
 
         result = await self._handle_battle_use_case.handle(command_battle=battle)

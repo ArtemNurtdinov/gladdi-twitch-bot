@@ -13,6 +13,8 @@ from app.core.logger.domain.logger import Logger
 from app.minigame.application.uow.minigame_uow import MinigameUnitOfWorkFactory
 from app.minigame.domain.minigame_repository import MinigameRepository
 from app.minigame.domain.model.word_guess import WordGuessGame
+from app.platform.command.domain.command_settings_repository import CommandSettingsRepository
+from app.platform.command.domain.model.command_settings import CommandSettings
 
 
 class StartWordGameUseCase:
@@ -24,14 +26,12 @@ class StartWordGameUseCase:
     def __init__(
         self,
         minigame_repository: MinigameRepository,
-        prefix: str,
         minigame_uow: MinigameUnitOfWorkFactory,
         db_ro_session: SessionFactory,
         system_prompt_repository_factory: SessionScopedFactory[SystemPromptRepository],
         openai_settings_repository_factory: SessionScopedFactory[OpenAISettingsRepository],
         llm_repository: LLMRepository,
-        command_guess_word: str,
-        command_guess_letter: str,
+        command_settings_repository_factory: SessionScopedFactory[CommandSettingsRepository],
         send_channel_message: Callable[[str], Awaitable[None]],
         logger: Logger,
     ):
@@ -41,11 +41,16 @@ class StartWordGameUseCase:
         self._system_prompt_repository_factory = system_prompt_repository_factory
         self._openai_settings_repository_factory = openai_settings_repository_factory
         self._llm_repository = llm_repository
-        self._prefix = prefix
-        self._command_guess_word = command_guess_word
-        self._command_guess_letter = command_guess_letter
+        self._command_settings_repository_factory = command_settings_repository_factory
         self._send_channel_message = send_channel_message
         self._logger = logger.create_child(__name__)
+
+    def _settings(self, channel_name: str) -> CommandSettings:
+        with self._db_ro_session() as session:
+            stored = self._command_settings_repository_factory.get(session).get_by_channel(channel_name)
+        if stored is None:
+            return CommandSettings.defaults()
+        return stored
 
     async def start(self, channel_name: str, bot_name: str):
         with self._minigame_uow.create(read_only=True) as uow:
@@ -106,11 +111,12 @@ class StartWordGameUseCase:
             uow.add_used_words_use_case.add_used_words(channel_name, final_word)
 
         masked = game.get_masked_word()
+        settings = self._settings(channel_name)
         game_message = (
             f"НОВАЯ ИГРА 'поле чудес'! Слово из {len(game.target_word)} букв. Подсказка: {hint}. "
             f"Слово: {masked}. Приз: до {self.WORD_GAME_MAX_PRIZE} монет. "
-            f"Угадывайте буквы: {self._prefix}{self._command_guess_letter} <буква> "
-            f"или слово: {self._prefix}{self._command_guess_word} <слово>. "
+            f"Угадывайте буквы: {settings.prefix}{settings.guess_letter} <буква> "
+            f"или слово: {settings.prefix}{settings.guess_word} <слово>. "
             f"Время на игру: {self.WORD_GAME_DURATION_MINUTES} минут"
         )
 

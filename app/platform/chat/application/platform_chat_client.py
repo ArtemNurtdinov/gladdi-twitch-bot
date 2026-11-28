@@ -7,6 +7,7 @@ from app.core.logger.domain.logger import Logger
 from app.platform.chat.application.model.message import ChatMessageDTO
 from app.platform.chat.application.usecase.handle_chat_message_use_case import HandleChatMessageUseCase
 from app.platform.chat.application.usecase.handle_reply_use_case import HandleReplyUseCase
+from app.platform.command.application.command_settings_cache import CommandSettingsCache
 from app.platform.command.domain.command_handler import CommandHandler
 from app.platform.command.domain.command_router import CommandRouter
 
@@ -17,14 +18,14 @@ class PlatformChatClient(ABC):
         handle_chat_message_use_case: HandleChatMessageUseCase,
         handle_reply_use_case: HandleReplyUseCase,
         command_router: CommandRouter,
-        command_prefix: str,
+        command_settings_cache: CommandSettingsCache,
         help_command_handler: CommandHandler,
         logger: Logger,
     ):
         self._handle_chat_message_use_case = handle_chat_message_use_case
         self._handle_reply_use_case = handle_reply_use_case
         self._command_router = command_router
-        self._command_prefix = command_prefix
+        self._command_settings_cache = command_settings_cache
         self._help_command_handler = help_command_handler
         self.channel_name: str | None = None
         self.bot_name: str | None = None
@@ -41,13 +42,14 @@ class PlatformChatClient(ABC):
         message: str,
         reply_parent_user_name: str | None,
     ):
-        if message.startswith(self._command_prefix):
-            command_handler = self._command_router.get_command_handler(message)
+        settings = self._command_settings_cache.get(self.channel_name)
+        if message.startswith(settings.prefix):
+            command_handler = self._command_router.get_command_handler(message, settings)
             if command_handler:
-                result = await command_handler.handle(self.channel_name, user_name, message)
+                result = await command_handler.handle(self.channel_name, user_name, message, settings)
                 await self.send_channel_message(result)
             else:
-                result = await self._help_command_handler.handle(self.channel_name, user_name, message)
+                result = await self._help_command_handler.handle(self.channel_name, user_name, message, settings)
                 await self.send_channel_message(result)
             return
 

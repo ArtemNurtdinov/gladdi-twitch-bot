@@ -26,6 +26,7 @@ from app.minigame.infrastructure.db.word_history import WordHistory
 from app.notification.infrastructure.db.telegram_settings import TelegramSettingsRow
 from app.periodic_message.infrastructure.db.periodic_message import PeriodicMessageRow
 from app.platform.auth.infrastructure.db.twitch_credentials import TwitchCredentialsRow
+from app.platform.command.infrastructure.db.command_settings import CommandSettingsRow
 from app.shop.infrastructure.db.model.shop_item import ShopItem
 from app.stream.infrastructure.db.stream import Stream
 from app.viewer.session.infrastructure.db.model.viewer_session import StreamViewerSession
@@ -58,6 +59,7 @@ def create_tables():
             BattleHistory.__table__.create(bind=connection, checkfirst=True)
             BetHistory.__table__.create(bind=connection, checkfirst=True)
             SlotEmojiRow.__table__.create(bind=connection, checkfirst=True)
+            CommandSettingsRow.__table__.create(bind=connection, checkfirst=True)
             UserBalance.__table__.create(bind=connection, checkfirst=True)
             TransactionHistory.__table__.create(bind=connection, checkfirst=True)
             UserEquipment.__table__.create(bind=connection, checkfirst=True)

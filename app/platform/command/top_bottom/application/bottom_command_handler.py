@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 from app.platform.command.domain.command_handler import CommandHandler
+from app.platform.command.domain.model.command_settings import CommandSettings
 from app.platform.command.top_bottom.application.handle_top_bottom_use_case import HandleTopBottomUseCase
 from app.platform.command.top_bottom.application.model import BottomDTO
 
@@ -15,7 +16,7 @@ class BottomCommandHandler(CommandHandler):
     def apply_bot_name(self, bot_name) -> None:
         self._bot_name = bot_name
 
-    async def handle(self, channel_name: str, user_name: str, message: str) -> str:
+    async def handle(self, channel_name: str, user_name: str, message: str, settings: CommandSettings) -> str:
         command_bottom = BottomDTO(
             channel_name=channel_name,
             user_name=user_name.lower(),

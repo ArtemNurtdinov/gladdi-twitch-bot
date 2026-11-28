@@ -17,24 +17,6 @@ GLaDDi — бот для Twitch со встроенной админкой.
 
 - `PORT` — порт API (по умолчанию 8003)
 - `DATABASE_URL` — урл базы данных (PostgreSQL)
-- `COMMAND_PREFIX` - префикс для команд
-- `COMMAND_ROLL` - команда для ставки (слот-машина)
-- `COMMAND_FOLLOWAGE` - просмотр времени отслеживания канала
-- `COMMAND_ASK` - обратиться напрямую к боту (LLM генерирует ответ)
-- `COMMAND_FIGHT` - участие в битве (PVP среди пользователей)
-- `COMMAND_BALANCE` - просмотр баланса
-- `COMMAND_BONUS` - получение бонуса за просмотр стрима
-- `COMMAND_TRANSFER` - перевод монет другому пользователю
-- `COMMAND_SHOP` - показать магазин предметов
-- `COMMAND_BUY` - покупка предмета
-- `COMMAND_EQUIPMENT` - показать экипировку пользователя
-- `COMMAND_TOP` - топ пользователей (по балансу)
-- `COMMAND_STATS` - персональная статистика (баланс, ставки, бои)
-- `COMMAND_GUESS` - угадать число (когда активна игра)
-- `COMMAND_GUESS_LETTER` - угадать букву (игра «поле чудес»)
-- `COMMAND_GUESS_WORD` - угадать слово (игра «поле чудес»)
-- `COMMAND_RPS` - участи в камень-ножницы-бумага
-- `COMMAND_HELP` - показать команды в чате
 
 Пример `.env`:
 
@@ -46,26 +28,6 @@ HOST=0.0.0.0
 PORT=8003
 
 DATABASE_URL=postgresql://user:pass@host:5432/dbname
-
-COMMAND_PREFIX=!
-COMMAND_ROLL=ставка
-COMMAND_FOLLOWAGE=followage
-COMMAND_ASK=gladdi
-COMMAND_FIGHT=битва
-COMMAND_BALANCE=баланс
-COMMAND_BONUS=бонус
-COMMAND_TRANSFER=перевод
-COMMAND_SHOP=магазин
-COMMAND_BUY=купить
-COMMAND_EQUIPMENT=экипировка
-COMMAND_TOP=топ
-COMMAND_BOTTOM=бомжи
-COMMAND_STATS=стата
-COMMAND_GUESS=угадай
-COMMAND_GUESS_LETTER=буква
-COMMAND_GUESS_WORD=слово
-COMMAND_RPS=кнб
-COMMAND_HELP=команды
 ```
 
 ## Быстрый старт

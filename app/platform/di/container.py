@@ -26,10 +26,12 @@ from app.platform.auth.application.usecase.handle_token_checker_use_case import 
 from app.platform.auth.domain.twitch_credentials_repository import TwitchCredentialsRepository
 from app.platform.auth.infrastructure.twitch_auth import TwitchAuth
 from app.platform.auth.infrastructure.twitch_credentials_repository import TwitchCredentialsRepositoryImpl
+from app.platform.command.application.command_settings_cache import CommandSettingsCache
 from app.platform.command.bonus.application.bonus_command_handler import BonusCommandHandler
 from app.platform.command.bonus.application.bonus_uow import BonusUnitOfWorkFactory
 from app.platform.command.bonus.application.handle_bonus_use_case import HandleBonusUseCase
 from app.platform.command.bonus.infrastructure.bonus_uow import SqlAlchemyBonusUnitOfWorkFactory
+from app.platform.command.domain.command_settings_repository import CommandSettingsRepository
 from app.platform.command.equipment.application.equipment_command_handler import EquipmentCommandHandler
 from app.platform.command.equipment.application.equipment_uow import EquipmentUnitOfWorkFactory
 from app.platform.command.equipment.application.handle_equipment_use_case import HandleEquipmentUseCase
@@ -49,6 +51,7 @@ from app.platform.command.help.application.handle_help_use_case import HandleHel
 from app.platform.command.help.application.help_uow import HelpUnitOfWorkFactory
 from app.platform.command.help.infrastructure.help_command_handler import HelpCommandHandler
 from app.platform.command.help.infrastructure.help_uow import SqlAlchemyHelpUnitOfWorkFactory
+from app.platform.command.infrastructure.command_settings_repository import CommandSettingsRepositoryImpl
 from app.platform.command.roll.application.handle_roll_use_case import HandleRollUseCase
 from app.platform.command.roll.application.roll_command_handler import RollCommandHandler
 from app.platform.command.roll.application.roll_uow import RollUnitOfWorkFactory
@@ -89,6 +92,8 @@ class PlatformContainer:
         self._session_factory_ro = session_factory_ro
         self._logger = logger
         self.twitch_credentials_repository_factory = SessionScopedFactory(self._twitch_credentials_repository)
+        self.command_settings_repository_factory = SessionScopedFactory(self._command_settings_repository)
+        self.command_settings_cache = CommandSettingsCache(self.command_settings_repository_factory, session_factory_ro)
         self.platform_auth = TwitchAuth(logger=logger)
         self.api_client = TwitchHelixClient(self.platform_auth)
         self._handle_token_checker_use_case = HandleTokenCheckerUseCase(
@@ -101,6 +106,9 @@ class PlatformContainer:
 
     def _twitch_credentials_repository(self, session: Session) -> TwitchCredentialsRepository:
         return TwitchCredentialsRepositoryImpl(session)
+
+    def _command_settings_repository(self, session: Session) -> CommandSettingsRepository:
+        return CommandSettingsRepositoryImpl(session)
 
     def platform_repository(self) -> PlatformRepository:
         return PlatformRepositoryImpl(self.api_client, self._logger)
@@ -163,17 +171,11 @@ class PlatformContainer:
 
     def equipment_command_handler(
         self,
-        command_prefix: str,
-        command_shop: str,
         get_user_equipment_use_case: GetUserEquipmentUseCase,
         chat_use_case: ChatUseCase,
     ) -> EquipmentCommandHandler:
         handle_equipment_use_case = self.handle_equipment_use_case(get_user_equipment_use_case, chat_use_case)
-        return EquipmentCommandHandler(
-            command_prefix=command_prefix,
-            command_shop=command_shop,
-            handle_equipment_use_case=handle_equipment_use_case,
-        )
+        return EquipmentCommandHandler(handle_equipment_use_case=handle_equipment_use_case)
 
     def guess_uow_factory(
         self,
@@ -201,8 +203,6 @@ class PlatformContainer:
 
     def guess_number_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         minigame_repository: MinigameRepository,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         chat_use_case: ChatUseCase,
@@ -211,14 +211,10 @@ class PlatformContainer:
         handle_guess_use_case = self.handle_guess_use_case(
             minigame_repository, economy_policy_factory, chat_use_case, get_user_equipment_use_case
         )
-        return GuessNumberCommandHandler(
-            command_prefix=command_prefix, command_name=command_name, handle_guess_use_case=handle_guess_use_case
-        )
+        return GuessNumberCommandHandler(handle_guess_use_case=handle_guess_use_case)
 
     def guess_letter_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         minigame_repository: MinigameRepository,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         chat_use_case: ChatUseCase,
@@ -227,14 +223,10 @@ class PlatformContainer:
         handle_guess_use_case = self.handle_guess_use_case(
             minigame_repository, economy_policy_factory, chat_use_case, get_user_equipment_use_case
         )
-        return GuessLetterCommandHandler(
-            command_prefix=command_prefix, command_name=command_name, handle_guess_use_case=handle_guess_use_case
-        )
+        return GuessLetterCommandHandler(handle_guess_use_case=handle_guess_use_case)
 
     def guess_word_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         minigame_repository: MinigameRepository,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         chat_use_case: ChatUseCase,
@@ -243,9 +235,7 @@ class PlatformContainer:
         handle_guess_use_case = self.handle_guess_use_case(
             minigame_repository, economy_policy_factory, chat_use_case, get_user_equipment_use_case
         )
-        return GuessWordCommandHandler(
-            command_prefix=command_prefix, command_name=command_name, handle_guess_use_case=handle_guess_use_case
-        )
+        return GuessWordCommandHandler(handle_guess_use_case=handle_guess_use_case)
 
     def help_uow_factory(self, chat_use_case: ChatUseCase) -> HelpUnitOfWorkFactory:
         return SqlAlchemyHelpUnitOfWorkFactory(
@@ -256,9 +246,9 @@ class PlatformContainer:
         help_uow_factory = self.help_uow_factory(chat_use_case)
         return HandleHelpUseCase(help_uow_factory)
 
-    def help_command_handler(self, command_prefix: str, chat_use_case: ChatUseCase, commands: set[str]) -> HelpCommandHandler:
+    def help_command_handler(self, chat_use_case: ChatUseCase) -> HelpCommandHandler:
         handle_help_use_case = self.handle_help_use_case(chat_use_case)
-        return HelpCommandHandler(command_prefix=command_prefix, handle_help_use_case=handle_help_use_case, commands=commands)
+        return HelpCommandHandler(handle_help_use_case=handle_help_use_case)
 
     def roll_uow_factory(
         self,
@@ -292,8 +282,6 @@ class PlatformContainer:
 
     def roll_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         betting_service_factory: SessionScopedFactory[BettingService],
         get_user_equipment_use_case: GetUserEquipmentUseCase,
@@ -311,8 +299,6 @@ class PlatformContainer:
             calculate_timeout_use_case,
         )
         return RollCommandHandler(
-            command_prefix=command_prefix,
-            command_name=command_name,
             handle_roll_use_case=handle_roll_use_case,
             timeout_use_case=timeout_use_case,
         )
@@ -350,9 +336,6 @@ class PlatformContainer:
 
     def shop_command_handler(
         self,
-        command_prefix: str,
-        command_shop_name: str,
-        command_buy_name: str,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         add_equipment_use_case: AddEquipmentUseCase,
         equipment_exists_use_case: EquipmentExistsUseCase,
@@ -362,17 +345,10 @@ class PlatformContainer:
         handle_shop_use_case = self.handle_shop_use_case(
             economy_policy_factory, add_equipment_use_case, equipment_exists_use_case, chat_use_case, shop_item_repository_factory
         )
-        return ShopCommandHandler(
-            command_prefix=command_prefix,
-            command_shop_name=command_shop_name,
-            command_buy_name=command_buy_name,
-            handle_shop_use_case=handle_shop_use_case,
-        )
+        return ShopCommandHandler(handle_shop_use_case=handle_shop_use_case)
 
     def buy_command_handler(
         self,
-        command_prefix: str,
-        command_buy_name: str,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         add_equipment_use_case: AddEquipmentUseCase,
         equipment_exists_use_case: EquipmentExistsUseCase,
@@ -382,9 +358,7 @@ class PlatformContainer:
         handle_shop_use_case = self.handle_shop_use_case(
             economy_policy_factory, add_equipment_use_case, equipment_exists_use_case, chat_use_case, shop_item_repository_factory
         )
-        return BuyCommandHandler(
-            command_prefix=command_prefix, command_buy_name=command_buy_name, handle_shop_use_case=handle_shop_use_case
-        )
+        return BuyCommandHandler(handle_shop_use_case=handle_shop_use_case)
 
     def stats_uow_factory(
         self,
@@ -414,15 +388,13 @@ class PlatformContainer:
 
     def stats_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         betting_service_factory: SessionScopedFactory[BettingService],
         battle_use_case: BattleUseCase,
         chat_use_case: ChatUseCase,
     ) -> StatsCommandHandler:
         handle_stats_use_case = self.handle_stats_use_case(economy_policy_factory, betting_service_factory, battle_use_case, chat_use_case)
-        return StatsCommandHandler(command_prefix=command_prefix, command_name=command_name, handle_stats_use_case=handle_stats_use_case)
+        return StatsCommandHandler(handle_stats_use_case=handle_stats_use_case)
 
     def top_bottom_uow_factory(
         self, economy_policy_factory: SessionScopedFactory[EconomyPolicy], chat_use_case: ChatUseCase
@@ -470,15 +442,11 @@ class PlatformContainer:
 
     def transfer_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         chat_use_case: ChatUseCase,
     ) -> TransferCommandHandler:
         handle_transfer_use_case = self.handle_transfer_use_case(economy_policy_factory, chat_use_case)
-        return TransferCommandHandler(
-            command_prefix=command_prefix, command_name=command_name, handle_transfer_use_case=handle_transfer_use_case
-        )
+        return TransferCommandHandler(handle_transfer_use_case=handle_transfer_use_case)
 
     def rps_uow_factory(
         self, economy_policy_factory: SessionScopedFactory[EconomyPolicy], chat_use_case: ChatUseCase
@@ -501,14 +469,12 @@ class PlatformContainer:
 
     def rps_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         minigame_repository: MinigameRepository,
         economy_policy_factory: SessionScopedFactory[EconomyPolicy],
         chat_use_case: ChatUseCase,
     ) -> RpsCommandHandler:
         handle_rps_use_case = self.handle_rps_use_case(minigame_repository, economy_policy_factory, chat_use_case)
-        return RpsCommandHandler(command_prefix, command_name, handle_rps_use_case)
+        return RpsCommandHandler(handle_rps_use_case)
 
     def follow_age_uow_factory(
         self,
@@ -541,8 +507,6 @@ class PlatformContainer:
 
     def followage_command_handler(
         self,
-        command_prefix: str,
-        command_name: str,
         generate_response_use_case_factory: SessionScopedFactory[GenerateResponseUseCase],
         chat_repository_factory: SessionScopedFactory[ChatRepository],
         conversation_service_factory: SessionScopedFactory[ConversationService],
@@ -556,8 +520,4 @@ class PlatformContainer:
             system_prompt_repository_factory,
             platform_repository,
         )
-        return FollowageCommandHandler(
-            command_prefix=command_prefix,
-            command_name=command_name,
-            handle_follow_age_use_case=handle_follow_age_use_case,
-        )
+        return FollowageCommandHandler(handle_follow_age_use_case=handle_follow_age_use_case)

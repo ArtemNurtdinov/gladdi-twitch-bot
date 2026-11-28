@@ -5,6 +5,10 @@ from app.minigame.application.uow.minigame_uow import MinigameUnitOfWorkFactory
 from app.minigame.domain.minigame_repository import MinigameRepository
 from app.minigame.domain.model.rps import RPSGame
 from app.minigame.infrastructure.minigame_repository import MinigameRepositoryImpl
+from app.common.infrastructure.db.session_scoped_factory import SessionScopedFactory
+from app.common.infrastructure.db.types import SessionFactory
+from app.platform.command.domain.command_settings_repository import CommandSettingsRepository
+from app.platform.command.domain.model.command_settings import CommandSettings
 
 
 class StartRpsGameUseCase:
@@ -14,16 +18,23 @@ class StartRpsGameUseCase:
     def __init__(
         self,
         minigame_repository: MinigameRepository,
-        prefix: str,
-        command_name: str,
+        command_settings_repository_factory: SessionScopedFactory[CommandSettingsRepository],
+        session_ro_factory: SessionFactory,
         send_channel_message: Callable[[str], Awaitable[None]],
         minigame_uow: MinigameUnitOfWorkFactory,
     ):
         self._minigame_repository = minigame_repository
-        self._prefix = prefix
-        self._command_name = command_name
+        self._command_settings_repository_factory = command_settings_repository_factory
+        self._session_ro_factory = session_ro_factory
         self._send_channel_message = send_channel_message
         self._minigame_uow = minigame_uow
+
+    def _settings(self, channel_name: str) -> CommandSettings:
+        with self._session_ro_factory() as session:
+            stored = self._command_settings_repository_factory.get(session).get_by_channel(channel_name)
+        if stored is None:
+            return CommandSettings.defaults()
+        return stored
 
     async def start(self, channel_name: str, bot_name: str):
         start_time = datetime.now(UTC)
@@ -39,10 +50,11 @@ class StartRpsGameUseCase:
         )
         self._minigame_repository.save_active_rps_game(channel_name, game)
 
+        settings = self._settings(channel_name)
         game_message = (
             f"✊✌️🖐 НОВАЯ ИГРА КНБ! Банк старт: {self.RPS_BASE_BANK} монет + {MinigameRepositoryImpl.RPS_ENTRY_FEE_PER_USER}"
             f" за каждого участника. "
-            f"Участвовать: {self._prefix}{self._command_name} <камень/ножницы/бумага> — "
+            f"Участвовать: {settings.prefix}{settings.rps} <камень/ножницы/бумага> — "
             f"взнос {MinigameRepositoryImpl.RPS_ENTRY_FEE_PER_USER} монет. "
             f"Время на голосование: {self.RPS_GAME_DURATION_MINUTES} минуты ⏰"
         )

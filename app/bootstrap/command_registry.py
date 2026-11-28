@@ -30,11 +30,7 @@ class CommandRegistry:
         self._moderation_service = moderation_service
 
     def build(self) -> CommandRegistryResult:
-        bot = self._deps.bot
-
         followage_command_handler = self._deps.platform.followage_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_followage,
             generate_response_use_case_factory=self._deps.ai.generate_response_use_case_factory,
             chat_repository_factory=self._deps.chat.chat_repository_factory,
             conversation_service_factory=self._deps.ai.conversation_service_factory,
@@ -43,8 +39,6 @@ class CommandRegistry:
         )
 
         ask_command_handler = AskCommandHandler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_gladdi,
             handle_ask_use_case=HandleAskUseCase(
                 get_intent_from_text_use_case_factory=self._deps.ai.get_intent_from_text_use_case_factory,
                 prompt_service=self._deps.ai.prompt_service,
@@ -59,8 +53,6 @@ class CommandRegistry:
         )
 
         battle_command_handler = BattleCommandHandler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_fight,
             handle_battle_use_case=HandleBattleUseCase(
                 battle_uow=self._deps.battle.battle_uow_factory(
                     economy_policy_factory=self._deps.economy.economy_policy_factory,
@@ -76,8 +68,6 @@ class CommandRegistry:
         )
 
         roll_command_handler = self._deps.platform.roll_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_roll,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             betting_service_factory=self._deps.betting.betting_service_factory,
             get_user_equipment_use_case=self._deps.equipment.get_user_equipment_use_case(),
@@ -99,16 +89,11 @@ class CommandRegistry:
         )
 
         transfer_command_handler = self._deps.platform.transfer_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_transfer,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             chat_use_case=self._deps.chat.chat_use_case(),
         )
 
         shop_command_handler = self._deps.platform.shop_command_handler(
-            command_prefix=bot.prefix,
-            command_shop_name=bot.command_shop,
-            command_buy_name=bot.command_buy,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             add_equipment_use_case=self._deps.equipment.add_equipment_use_case(),
             equipment_exists_use_case=self._deps.equipment.equipment_exists_use_case(),
@@ -117,8 +102,6 @@ class CommandRegistry:
         )
 
         buy_command_handler = self._deps.platform.buy_command_handler(
-            command_prefix=bot.prefix,
-            command_buy_name=bot.command_buy,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             add_equipment_use_case=self._deps.equipment.add_equipment_use_case(),
             equipment_exists_use_case=self._deps.equipment.equipment_exists_use_case(),
@@ -127,8 +110,6 @@ class CommandRegistry:
         )
 
         equipment_command_handler = self._deps.platform.equipment_command_handler(
-            command_prefix=bot.prefix,
-            command_shop=bot.command_shop,
             get_user_equipment_use_case=self._deps.equipment.get_user_equipment_use_case(),
             chat_use_case=self._deps.chat.chat_use_case(),
         )
@@ -144,28 +125,10 @@ class CommandRegistry:
         )
 
         help_command_handler = self._deps.platform.help_command_handler(
-            command_prefix=bot.prefix,
             chat_use_case=self._deps.chat.chat_use_case(),
-            commands={
-                bot.command_balance,
-                bot.command_bonus,
-                bot.command_roll,
-                bot.command_transfer,
-                bot.command_shop,
-                bot.command_buy,
-                bot.command_equipment,
-                bot.command_top,
-                bot.command_bottom,
-                bot.command_stats,
-                bot.command_fight,
-                bot.command_gladdi,
-                bot.command_followage,
-            },
         )
 
         stats_command_handler = self._deps.platform.stats_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_stats,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             betting_service_factory=self._deps.betting.betting_service_factory,
             battle_use_case=self._deps.battle.battle_use_case(),
@@ -173,8 +136,6 @@ class CommandRegistry:
         )
 
         guess_number_command_handler = self._deps.platform.guess_number_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_guess,
             minigame_repository=self._minigame_repository,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             chat_use_case=self._deps.chat.chat_use_case(),
@@ -182,8 +143,6 @@ class CommandRegistry:
         )
 
         guess_letter_command_handler = self._deps.platform.guess_letter_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_guess_letter,
             minigame_repository=self._minigame_repository,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             chat_use_case=self._deps.chat.chat_use_case(),
@@ -191,8 +150,6 @@ class CommandRegistry:
         )
 
         guess_word_command_handler = self._deps.platform.guess_word_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_guess_word,
             minigame_repository=self._minigame_repository,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             chat_use_case=self._deps.chat.chat_use_case(),
@@ -200,31 +157,29 @@ class CommandRegistry:
         )
 
         rps_command_handler = self._deps.platform.rps_command_handler(
-            command_prefix=bot.prefix,
-            command_name=bot.command_rps,
             minigame_repository=self._minigame_repository,
             economy_policy_factory=self._deps.economy.economy_policy_factory,
             chat_use_case=self._deps.chat.chat_use_case(),
         )
 
-        command_router: CommandRouter = CommandRouterImpl(bot.prefix)
-        command_router.register_command_handler(bot.command_followage, followage_command_handler)
-        command_router.register_command_handler(bot.command_gladdi, ask_command_handler)
-        command_router.register_command_handler(bot.command_fight, battle_command_handler)
-        command_router.register_command_handler(bot.command_roll, roll_command_handler)
-        command_router.register_command_handler(bot.command_balance, balance_command_handler)
-        command_router.register_command_handler(bot.command_bonus, bonus_command_handler)
-        command_router.register_command_handler(bot.command_transfer, transfer_command_handler)
-        command_router.register_command_handler(bot.command_shop, shop_command_handler)
-        command_router.register_command_handler(bot.command_buy, buy_command_handler)
-        command_router.register_command_handler(bot.command_equipment, equipment_command_handler)
-        command_router.register_command_handler(bot.command_top, top_command_handler)
-        command_router.register_command_handler(bot.command_bottom, bottom_command_handler)
-        command_router.register_command_handler(bot.command_help, help_command_handler)
-        command_router.register_command_handler(bot.command_stats, stats_command_handler)
-        command_router.register_command_handler(bot.command_guess, guess_number_command_handler)
-        command_router.register_command_handler(bot.command_guess_letter, guess_letter_command_handler)
-        command_router.register_command_handler(bot.command_guess_word, guess_word_command_handler)
-        command_router.register_command_handler(bot.command_rps, rps_command_handler)
+        command_router: CommandRouter = CommandRouterImpl()
+        command_router.register_command_handler("followage", followage_command_handler)
+        command_router.register_command_handler("ask", ask_command_handler)
+        command_router.register_command_handler("fight", battle_command_handler)
+        command_router.register_command_handler("roll", roll_command_handler)
+        command_router.register_command_handler("balance", balance_command_handler)
+        command_router.register_command_handler("bonus", bonus_command_handler)
+        command_router.register_command_handler("transfer", transfer_command_handler)
+        command_router.register_command_handler("shop", shop_command_handler)
+        command_router.register_command_handler("buy", buy_command_handler)
+        command_router.register_command_handler("equipment", equipment_command_handler)
+        command_router.register_command_handler("top", top_command_handler)
+        command_router.register_command_handler("bottom", bottom_command_handler)
+        command_router.register_command_handler("help", help_command_handler)
+        command_router.register_command_handler("stats", stats_command_handler)
+        command_router.register_command_handler("guess", guess_number_command_handler)
+        command_router.register_command_handler("guess_letter", guess_letter_command_handler)
+        command_router.register_command_handler("guess_word", guess_word_command_handler)
+        command_router.register_command_handler("rps", rps_command_handler)
 
         return CommandRegistryResult(router=command_router, help_command_handler=help_command_handler)

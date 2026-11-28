@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from app.platform.command.domain.command_handler import CommandHandler
+from app.platform.command.domain.model.command_settings import CommandSettings
 
 
 class CommandRouter(ABC):
@@ -11,4 +12,4 @@ class CommandRouter(ABC):
     def register_command_handler(self, name: str, handler: CommandHandler) -> None: ...
 
     @abstractmethod
-    def get_command_handler(self, message: str) -> CommandHandler | None: ...
+    def get_command_handler(self, message: str, settings: CommandSettings) -> CommandHandler | None: ...

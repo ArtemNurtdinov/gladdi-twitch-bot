@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from app.platform.command.balance.application.handle_balance_use_case import HandleBalanceUseCase
 from app.platform.command.balance.application.model import BalanceDTO
 from app.platform.command.domain.command_handler import CommandHandler
+from app.platform.command.domain.model.command_settings import CommandSettings
 
 
 class BalanceCommandHandler(CommandHandler):
@@ -13,7 +14,7 @@ class BalanceCommandHandler(CommandHandler):
     def apply_bot_name(self, bot_name) -> None:
         self._bot_name = bot_name
 
-    async def handle(self, channel_name: str, user_name: str, message: str) -> str:
+    async def handle(self, channel_name: str, user_name: str, message: str, settings: CommandSettings) -> str:
         balance = BalanceDTO(
             channel_name=channel_name,
             display_name=user_name,
