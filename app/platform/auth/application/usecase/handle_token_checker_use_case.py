@@ -18,9 +18,11 @@ class HandleTokenCheckerUseCase:
         self._twitch_credentials_repository_factory = twitch_credentials_repository_factory
         self._logger = logger.create_child(__name__)
 
-    async def handle(self) -> None:
+    async def handle(self, channel_name: str | None) -> None:
+        if not channel_name:
+            return
         with self._session_factory() as session:
-            credentials = self._twitch_credentials_repository_factory.get(session).get_credentials()
+            credentials = self._twitch_credentials_repository_factory.get(session).get_by_channel(channel_name)
         if credentials is None or not credentials.client_id or not credentials.client_secret:
             self._logger.log_info("Клиент Twitch не задан")
             return

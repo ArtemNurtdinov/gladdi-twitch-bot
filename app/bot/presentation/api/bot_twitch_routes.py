@@ -36,9 +36,10 @@ async def start_authorization(
     config: Config = Depends(get_config),
     credentials_use_case: GetTwitchCredentialsUseCase = Depends(get_twitch_credentials_use_case),
 ) -> AuthStartResponse:
-    if not request.channel_name:
+    channel_name = request.channel_name.strip()
+    if not channel_name:
         raise HTTPException(status_code=400, detail="Не передан channel_name")
-    credentials = credentials_use_case.handle()
+    credentials = credentials_use_case.handle(channel_name)
     if credentials is None:
         raise HTTPException(status_code=400, detail=_MISSING_TWITCH_CLIENT)
     redirect_url = twitch_oauth_redirect_url(config.application.port)
@@ -47,7 +48,7 @@ async def start_authorization(
         "redirect_uri": redirect_url,
         "response_type": "code",
         "scope": PERMISSIONS_SCOPE,
-        "state": request.channel_name,
+        "state": channel_name,
     }
     auth_url = f"{AUTH_URL}?{urlencode(params)}"
     return AuthStartResponse(auth_url=auth_url, message="Откройте ссылку, авторизуйтесь — Twitch вернёт вас на redirect_uri")
@@ -66,7 +67,10 @@ async def oauth_callback(
     credentials_use_case: GetTwitchCredentialsUseCase = Depends(get_twitch_credentials_use_case),
     platform_container: PlatformContainer = Depends(get_platform_container),
 ) -> BotActionResultResponse:
-    credentials = credentials_use_case.handle()
+    channel_name = state.strip() if state else ""
+    if not channel_name:
+        raise HTTPException(status_code=400, detail="Имя канала не задано")
+    credentials = credentials_use_case.handle(channel_name)
     if credentials is None:
         raise HTTPException(status_code=400, detail=_MISSING_TWITCH_CLIENT)
     platform_container.platform_auth.set_credentials(credentials.client_id, credentials.client_secret)
@@ -91,7 +95,7 @@ async def oauth_callback(
 
     platform_container.platform_auth.update_tokens(access_token, refresh_token)
 
-    return await bot_manager.start_bot(channel_name=state)
+    return await bot_manager.start_bot(channel_name=channel_name)
 
 
 @router.post("/stop", summary="Остановить Twitch бота", response_model=BotActionResultResponse)

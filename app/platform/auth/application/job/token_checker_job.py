@@ -12,15 +12,16 @@ class TokenCheckerJob(BackgroundJob):
     def __init__(self, handle_token_checker_use_case: HandleTokenCheckerUseCase, logger: Logger):
         self._handle_token_checker_use_case = handle_token_checker_use_case
         self._logger = logger.create_child(__name__)
+        self._channel_name: str | None = None
 
     def apply_channel(self, channel_name: str, bot_name: str):
-        pass
+        self._channel_name = channel_name
 
     async def run(self):
         while True:
             try:
                 await asyncio.sleep(self.CHECK_INTERVAL_SECONDS)
-                await self._handle_token_checker_use_case.handle()
+                await self._handle_token_checker_use_case.handle(self._channel_name)
             except asyncio.CancelledError:
                 break
             except Exception as e:

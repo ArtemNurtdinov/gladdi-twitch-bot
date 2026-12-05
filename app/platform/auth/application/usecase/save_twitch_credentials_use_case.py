@@ -5,5 +5,5 @@ class SaveTwitchCredentialsUseCase:
     def __init__(self, repository: TwitchCredentialsRepository):
         self._repository = repository
 
-    def handle(self, client_id: str, client_secret: str) -> None:
-        self._repository.save_credentials(client_id, client_secret)
+    def handle(self, channel_name: str, client_id: str, client_secret: str) -> None:
+        self._repository.save_credentials(channel_name, client_id.strip(), client_secret.strip())
