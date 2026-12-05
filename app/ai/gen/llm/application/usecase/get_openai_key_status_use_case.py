@@ -14,8 +14,8 @@ class GetOpenAIKeyStatusUseCase:
     def __init__(self, repository: OpenAISettingsRepository):
         self._repository = repository
 
-    def handle(self) -> OpenAIKeyStatus:
-        settings = self._repository.get_settings()
+    def handle(self, channel_name: str) -> OpenAIKeyStatus:
+        settings = self._repository.get_by_channel(channel_name)
         if settings is None:
             return OpenAIKeyStatus(configured=False, model=None, proxy_url=None)
         return OpenAIKeyStatus(

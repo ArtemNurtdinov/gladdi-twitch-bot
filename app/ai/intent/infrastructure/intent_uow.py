@@ -32,9 +32,9 @@ class SimpleIntentUnitOfWork(IntentUnitOfWork):
     def llm_repository(self) -> LLMRepository:
         return self._llm_repository
 
-    def get_openai_settings(self) -> OpenAISettings | None:
+    def get_openai_settings(self, channel_name: str) -> OpenAISettings | None:
         with self._session_factory() as session:
-            return self._openai_settings_repository_factory.get(session).get_settings()
+            return self._openai_settings_repository_factory.get(session).get_by_channel(channel_name)
 
     def commit(self) -> None:
         return None

@@ -11,7 +11,7 @@ class GenerateResponseUseCase:
 
     async def generate_response(self, prompt: str, channel_name: str, *, include_history: bool = True) -> str:
         with self._chat_response_uow_factory.create(read_only=True) as uow:
-            settings = uow.openai_settings_repository.get_settings()
+            settings = uow.openai_settings_repository.get_by_channel(channel_name)
             if settings is None or not settings.api_key:
                 raise LLMClientError("Ключ ChatGPT не задан")
             if not settings.model:

@@ -71,7 +71,7 @@ class StartWordGameUseCase:
             prompt += "\n\nВот сообщения чата (ник: текст):\n" + chat_text
 
         with self._db_ro_session() as session:
-            settings = self._openai_settings_repository_factory.get(session).get_settings()
+            settings = self._openai_settings_repository_factory.get(session).get_by_channel(channel_name)
             if settings is None or not settings.api_key:
                 raise LLMClientError("Ключ ChatGPT не задан")
             if not settings.model:

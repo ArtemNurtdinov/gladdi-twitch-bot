@@ -28,7 +28,9 @@ class HandleChatMessageUseCase:
         intent = None
         if respond:
             with self._db_ro_session() as session:
-                intent = await self._get_intent_from_text_use_case_factory.get(session).get_intent_from_text(chat_message.message)
+                intent = await self._get_intent_from_text_use_case_factory.get(session).get_intent_from_text(
+                    chat_message.message, chat_message.channel_name
+                )
 
         with self._chat_message_uow.create() as uow:
             uow.chat_repo.save(
