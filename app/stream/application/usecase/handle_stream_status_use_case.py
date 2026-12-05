@@ -147,7 +147,7 @@ class HandleStreamStatusUseCase:
         return StreamStatistics(total_messages, unique_users, top_user, total_battles, top_winner)
 
     async def _stream_announcement(self, channel_name: str, game_name: str | None, title: str | None):
-        settings = self._load_telegram_settings()
+        settings = self._load_telegram_settings(channel_name)
         if settings is None or not settings.bot_token or settings.group_id is None:
             return
         prompt = (
@@ -162,7 +162,7 @@ class HandleStreamStatusUseCase:
                 prompt, channel_name, include_history=False
             )
         try:
-            await self._notify(result, settings)
+            await self._notify(result, channel_name, settings)
         except Exception as e:
             self._logger.log_exception("Ошибка отправки анонса в Telegram:", e)
 
@@ -235,17 +235,17 @@ class HandleStreamStatusUseCase:
         self._state.last_chat_summary_time = None
 
         try:
-            await self._notify(result)
+            await self._notify(result, channel_name)
         except Exception as e:
             self._logger.log_exception("Ошибка отправки итога стрима в Telegram:", e)
 
-    def _load_telegram_settings(self) -> TelegramSettings | None:
+    def _load_telegram_settings(self, channel_name: str) -> TelegramSettings | None:
         with self._session_ro() as session:
-            return self._telegram_settings_repository_factory.get(session).get_settings()
+            return self._telegram_settings_repository_factory.get(session).get_by_channel(channel_name)
 
-    async def _notify(self, text: str, settings: TelegramSettings | None = None) -> None:
+    async def _notify(self, text: str, channel_name: str, settings: TelegramSettings | None = None) -> None:
         if settings is None:
-            settings = self._load_telegram_settings()
+            settings = self._load_telegram_settings(channel_name)
         if settings is None or not settings.bot_token or settings.group_id is None:
             return
         repository = self._notification_client_factory.create(settings.bot_token, settings.proxy_url)

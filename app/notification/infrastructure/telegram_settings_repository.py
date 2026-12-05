@@ -7,24 +7,22 @@ from app.notification.domain.model.telegram_settings import TelegramSettings
 from app.notification.domain.telegram_settings_repository import TelegramSettingsRepository
 from app.notification.infrastructure.db.telegram_settings import TelegramSettingsRow
 
-_SETTINGS_ROW_ID = 1
-
 
 class TelegramSettingsRepositoryImpl(TelegramSettingsRepository):
     def __init__(self, session: Session):
         self._session = session
 
-    def get_settings(self) -> TelegramSettings | None:
+    def get_by_channel(self, channel_name: str) -> TelegramSettings | None:
         row: TelegramSettingsRow | None = self._session.execute(
-            select(TelegramSettingsRow).where(TelegramSettingsRow.id == _SETTINGS_ROW_ID)
+            select(TelegramSettingsRow).where(TelegramSettingsRow.channel_name == channel_name)
         ).scalar_one_or_none()
         if row is None:
             return None
         return row.to_domain()
 
-    def save_settings(self, bot_token: str | None, group_id: int | None, proxy_url: str | None) -> None:
+    def save_settings(self, channel_name: str, bot_token: str | None, group_id: int | None, proxy_url: str | None) -> None:
         row: TelegramSettingsRow | None = self._session.execute(
-            select(TelegramSettingsRow).where(TelegramSettingsRow.id == _SETTINGS_ROW_ID)
+            select(TelegramSettingsRow).where(TelegramSettingsRow.channel_name == channel_name)
         ).scalar_one_or_none()
         updated_at = datetime.now(UTC)
         if row:
@@ -35,7 +33,7 @@ class TelegramSettingsRepositoryImpl(TelegramSettingsRepository):
             return
         self._session.add(
             TelegramSettingsRow(
-                id=_SETTINGS_ROW_ID,
+                channel_name=channel_name,
                 bot_token=bot_token,
                 group_id=group_id,
                 proxy_url=proxy_url,
